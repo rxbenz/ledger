@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
+<title>Ledger v5 — Benz Financial System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f5f1ea; --bg-card: #faf7f1; --bg-elevated: #ffffff;
+  --ink: #1a1a1a; --ink-soft: #4a4a4a; --ink-muted: #8a8580;
+  --line: #d8d2c7; --line-soft: #e8e3d8;
+  --accent: #2d5f3f; --warn: #b8860b; --warn-bg: #f4e4b8;
+  --bad: #8b2e2e; --bad-bg: #f0d4d4; --good: #2d5f3f; --good-bg: #d4e4d8;
+  --tier1: #c8493b; --tier1-bg: #f4d8d4;
+  --tier2: #c89638; --tier2-bg: #f4e4c8;
+  --tier3: #5a8a5c; --tier3-bg: #d8e8d4;
+  --radius: 14px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  background: var(--bg); color: var(--ink);
+  font-family: 'IBM Plex Sans Thai', -apple-system, sans-serif;
+  font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+}
+body { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 100px; position: relative; }
+
+header {
+  padding: 28px 20px 16px; background: var(--bg);
+  position: sticky; top: 0; z-index: 50;
+  border-bottom: 1px solid var(--line-soft);
+}
+.brand { font-family: 'Fraunces', serif; font-weight: 600; font-size: 28px; letter-spacing: -0.02em; font-style: italic; }
+.brand-sub { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-muted); margin-top: 2px; }
+.sync-status { position: absolute; top: 32px; right: 20px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); }
+.sync-dot.synced { background: var(--good); }
+.sync-dot.syncing { background: var(--warn); animation: pulse 1.2s infinite; }
+.sync-dot.offline, .sync-dot.error { background: var(--bad); }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+.tabs {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; background: var(--bg-elevated);
+  border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  z-index: 100; padding-bottom: env(safe-area-inset-bottom);
+}
+.tab { padding: 12px 2px 14px; text-align: center; cursor: pointer; border: none; background: none; color: var(--ink-muted); font-family: inherit; font-size: 9px; letter-spacing: 0.05em; transition: color 0.15s; }
+.tab.active { color: var(--ink); }
+.tab-icon { display: block; font-size: 18px; margin-bottom: 2px; line-height: 1; }
+
+.section { display: none; padding: 20px; animation: fadeIn 0.3s; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-title { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; margin-bottom: 4px; }
+.section-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 24px; letter-spacing: 0.02em; }
+.section-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-muted); margin: 16px 0 8px; font-weight: 500; }
+
+.hero { background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 20px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 160px; height: 160px; background: radial-gradient(circle, rgba(255,255,255,0.06), transparent); border-radius: 50%; }
+.hero-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245, 241, 234, 0.6); margin-bottom: 8px; }
+.hero-value { font-family: 'Fraunces', serif; font-weight: 400; font-size: 42px; line-height: 1; letter-spacing: -0.02em; margin-bottom: 4px; }
+.hero-value .currency { font-size: 16px; color: rgba(245, 241, 234, 0.5); font-style: italic; margin-left: 6px; }
+
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+.metric { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 16px; position: relative; }
+.metric-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+.metric-value { font-family: 'Fraunces', serif; font-weight: 500; font-size: 26px; line-height: 1; letter-spacing: -0.01em; }
+.metric-value .unit { font-size: 12px; color: var(--ink-muted); font-style: italic; margin-left: 4px; font-weight: 400; }
+.metric-status { position: absolute; top: 14px; right: 14px; font-size: 14px; }
+.metric-target { font-size: 10px; color: var(--ink-muted); margin-top: 4px; letter-spacing: 0.05em; }
+
+/* Expandable metric */
+.metric { cursor: pointer; transition: border-color 0.15s; }
+.metric.expanded { grid-column: 1 / -1; }
+.metric-detail {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.metric.expanded .metric-detail { display: block; }
+.metric-section {
+  margin-bottom: 14px;
+}
+.metric-section:last-child { margin-bottom: 0; }
+.metric-section-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.metric-formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--bg);
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  word-break: break-all;
+}
+.metric-formula .result {
+  font-weight: 500;
+  color: var(--ink);
+}
+.metric-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.thresholds {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.threshold-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+.threshold-row.active {
+  border-color: var(--ink);
+  background: var(--bg-elevated);
+  font-weight: 500;
+}
+.threshold-icon { font-size: 14px; min-width: 18px; }
+.threshold-range {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+/* Tips */
+.metric-tip {
+  background: var(--bg);
+  border-left: 3px solid var(--accent);
+  padding: 10px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.metric-tip-icon {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* Chart */
+.chart-container {
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 12px;
+  position: relative;
+}
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.chart-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--ink-muted);
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* Hero net worth - make it clickable */
+.hero { cursor: pointer; }
+.hero-detail {
+  display: none;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(245, 241, 234, 0.15);
+}
+.hero.expanded .hero-detail { display: block; }
+.hero-detail .metric-section-label { color: rgba(245, 241, 234, 0.5); }
+.hero-detail .metric-text { color: rgba(245, 241, 234, 0.85); }
+.hero-detail .metric-formula {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  color: rgba(245, 241, 234, 0.85);
+}
+.hero-detail .metric-formula .result { color: var(--bg); }
+.hero-detail .chart-container {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.1);
+}
+.hero-detail .chart-summary { color: rgba(245, 241, 234, 0.6); }
+.hero-detail .metric-tip {
+  background: rgba(255,255,255,0.06);
+  color: rgba(245, 241, 234, 0.9);
+  border-left-color: var(--bg);
+}
+.hero-toggle {
+  position: absolute;
+  top: 28px;
+  right: 24px;
+  font-size: 18px;
+  color: rgba(245, 241, 234, 0.4);
+  transition: transform 0.2s;
+}
+.hero.expanded .hero-toggle { transform: rotate(180deg); }
+
+
+.float-card { background: var(--warn-bg); border: 1px solid var(--warn); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+.float-info { flex: 1; }
+.float-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warn); font-weight: 600; margin-bottom: 2px; }
+.float-text { font-size: 12px; color: var(--ink-soft); }
+.float-value { font-family: 'Fraunces', serif; font-weight: 500; font-size: 28px; color: var(--warn); letter-spacing: -0.01em; }
+
+.card { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+.card-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.card-title { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 17px; }
+.card-meta { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* Universal item */
+.item { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 8px; transition: border-color 0.15s; }
+.item.expanded { border-color: var(--ink); }
+.item-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.item-icon { font-size: 18px; width: 32px; text-align: center; flex-shrink: 0; }
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-weight: 500; font-size: 14px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-meta { font-size: 11px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-value { font-family: 'Fraunces', serif; font-weight: 500; font-size: 16px; letter-spacing: -0.01em; text-align: right; white-space: nowrap; }
+.item-value.income { color: var(--good); }
+.item-value.liability { color: var(--bad); }
+.item-detail { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-soft); display: none; }
+.item.expanded .item-detail { display: block; }
+
+.tier-badge { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+.tier-badge.t1 { background: var(--tier1-bg); color: var(--tier1); }
+.tier-badge.t2 { background: var(--tier2-bg); color: var(--tier2); }
+.tier-badge.t3 { background: var(--tier3-bg); color: var(--tier3); }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--bg-elevated); padding: 10px 12px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--ink); }
+.field input[type="text"], .field select { font-family: 'IBM Plex Sans Thai', sans-serif; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-grid .field { margin-bottom: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; text-align: center; letter-spacing: 0.02em; transition: opacity 0.15s; }
+.btn:hover { opacity: 0.85; }
+.btn:active { transform: translateY(1px); }
+.btn-secondary { background: transparent; color: var(--ink); }
+.btn-danger { border-color: var(--bad); background: var(--bad); color: white; }
+.btn-small { padding: 8px 12px; font-size: 12px; }
+.btn-add { margin-top: 12px; padding: 14px; border: 1.5px dashed var(--line); background: transparent; color: var(--ink-muted); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; cursor: pointer; width: 100%; text-align: center; letter-spacing: 0.02em; transition: all 0.15s; }
+.btn-add:hover { border-color: var(--ink); color: var(--ink); background: var(--bg-card); }
+
+.total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--ink); color: var(--bg); border-radius: var(--radius-sm); margin-top: 12px; }
+.total-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(245, 241, 234, 0.7); }
+.total-value { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+
+.tier-summary { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+.tier-summary-title { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 16px; margin-bottom: 12px; }
+.tier-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.tier-row:last-child { border-bottom: none; }
+.tier-row-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.tier-row-net { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.tier-row-pct { font-size: 11px; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace; margin-left: 6px; }
+
+.pocket-bar { margin-top: 10px; height: 4px; background: var(--line-soft); border-radius: 2px; overflow: hidden; width: 100%; }
+.pocket-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s; }
+
+.setting-block { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+.setting-title { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 18px; margin-bottom: 12px; }
+.setting-text { font-size: 13px; color: var(--ink-soft); margin-bottom: 14px; line-height: 1.6; }
+
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 30px; font-size: 13px; z-index: 200; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 90%; text-align: center; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.subnav { display: flex; gap: 4px; margin-bottom: 16px; background: var(--line-soft); padding: 3px; border-radius: 10px; }
+.subnav-btn { flex: 1; padding: 8px 6px; border: none; background: transparent; color: var(--ink-muted); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; border-radius: 7px; transition: all 0.15s; }
+.subnav-btn.active { background: var(--bg-elevated); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.subsection { display: none; }
+.subsection.active { display: block; }
+
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 300; justify-content: center; align-items: flex-end; }
+.modal-bg.show { display: flex; }
+.modal { background: var(--bg); width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 24px 20px 30px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 20px; margin-bottom: 16px; }
+
+.editorial-accent { font-family: 'Fraunces', serif; font-style: italic; font-weight: 300; font-size: 13px; color: var(--ink-muted); letter-spacing: 0.02em; margin-bottom: 4px; }
+
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.mb-2 { margin-bottom: 8px; }
+.mt-3 { margin-top: 16px; }
+.text-muted { color: var(--ink-muted); }
+.text-warn { color: var(--warn); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.divider { height: 1px; background: var(--line-soft); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Ledger.</div>
+  <div class="brand-sub">Personal Finance — v5.0</div>
+  <div class="sync-status">
+    <span class="sync-dot" id="syncDot"></span>
+    <span id="syncText">Local</span>
+  </div>
+</header>
+
+<section id="section-home" class="section active">
+  <div class="section-title">บ้าน</div>
+  <div class="section-sub">An overview, briefly held.</div>
+  <div class="hero" id="heroNetWorth" onclick="toggleHero()">
+    <span class="hero-toggle">⌄</span>
+    <div class="hero-label">Net Worth</div>
+    <div class="hero-value" id="netWorthVal">0<span class="currency">฿</span></div>
+    <div class="editorial-accent">— assets less liabilities</div>
+    <div class="hero-detail" id="heroDetail"></div>
+  </div>
+  <div class="float-card" id="floatCard" style="display:none;">
+    <div class="float-info">
+      <div class="float-label">Float Receivable</div>
+      <div class="float-text">เงินที่จ่ายแทนภรรยา รอรับคืน</div>
+    </div>
+    <div class="float-value" id="floatVal">0</div>
+  </div>
+  <div class="metrics" id="metricsGrid"></div>
+  <div class="tier-summary">
+    <div class="tier-summary-title">รายจ่ายตาม Tier (Net)</div>
+    <div id="homeTierList"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Pockets</div>
+      <div class="card-meta" id="pocketTotalMeta"></div>
+    </div>
+    <div id="homePocketList"></div>
+  </div>
+</section>
+
+<section id="section-money" class="section">
+  <div class="section-title">การเงินรายเดือน</div>
+  <div class="section-sub">Income, expenses, and what remains.</div>
+  <div class="subnav">
+    <button class="subnav-btn active" data-sub="income">รายรับ</button>
+    <button class="subnav-btn" data-sub="expense">รายจ่าย</button>
+    <button class="subnav-btn" data-sub="dca">DCA</button>
+  </div>
+
+  <div class="subsection active" id="sub-income">
+    <div class="section-label">รายรับ — แตะเพื่อแก้ไข</div>
+    <div id="incomeList"></div>
+    <button class="btn-add" onclick="addItem('income')">+ เพิ่มแหล่งรายได้</button>
+    <div class="total-row">
+      <span class="total-label">รวมรายรับ</span>
+      <span class="total-value" id="incomeTotalVal">0</span>
+    </div>
+  </div>
+
+  <div class="subsection" id="sub-expense">
+    <div class="tier-summary">
+      <div class="tier-summary-title">สรุป Tier เดือนนี้</div>
+      <div id="expTierSummary"></div>
+      <div class="divider"></div>
+      <div class="flex-between">
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted);">รวม Net</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500;" id="exp_net_total">0</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn);">Float รวม</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; color: var(--warn);" id="exp_float_total">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">รายการรายจ่าย — แตะเพื่อแก้ไข</div>
+    <div id="expList"></div>
+    <button class="btn-add" onclick="addItem('expense')">+ เพิ่มรายการรายจ่าย</button>
+  </div>
+
+  <div class="subsection" id="sub-dca">
+    <div class="card">
+      <div class="card-header"><div class="card-title">DCA / การลงทุน</div></div>
+      <div class="field"><label>DCA active (ES-GQG ฯลฯ)</label><input type="number" id="dca_active" inputmode="numeric"></div>
+      <div class="divider"></div>
+      <div class="flex-between mb-2"><span class="text-muted" style="font-size: 12px;">รายรับ</span><span class="mono" id="disp_income">0</span></div>
+      <div class="flex-between mb-2"><span class="text-muted" style="font-size: 12px;">รายจ่าย Net</span><span class="mono" id="disp_expense">0</span></div>
+      <div class="flex-between mb-2"><span class="text-muted" style="font-size: 12px;">DCA</span><span class="mono" id="disp_dca">0</span></div>
+      <div class="divider"></div>
+      <div class="flex-between"><span style="font-weight: 500;">เหลือสำหรับ Pockets</span><span style="font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; color: var(--accent);" id="disposable">0</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="section-cards" class="section">
+  <div class="section-title">บัตรเครดิต</div>
+  <div class="section-sub">Statement-based reconciliation with smart rules.</div>
+
+  <div class="card" id="cardsSummary" style="display:none;">
+    <div class="card-header">
+      <div class="card-title">สรุป Outstanding</div>
+      <div class="card-meta" id="cardsCount"></div>
+    </div>
+    <div class="flex-between">
+      <span class="text-muted" style="font-size: 12px;">รวม Outstanding</span>
+      <span style="font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; color: var(--bad);" id="totalOutstanding">0</span>
+    </div>
+  </div>
+
+  <div class="section-label">บัตรเครดิต — แตะเพื่อจัดการ</div>
+  <div id="cardList"></div>
+  <button class="btn-add" onclick="addItem('card')">+ เพิ่มบัตรเครดิต</button>
+</section>
+
+<section id="section-pockets" class="section">
+  <div class="section-title">กระเป๋าเงิน</div>
+  <div class="section-sub">Vessels for distinct purposes.</div>
+  <div class="section-label">Pockets — แตะเพื่อแก้ไข</div>
+  <div id="pocketList"></div>
+  <button class="btn-add" onclick="addItem('pocket')">+ เพิ่ม Pocket ใหม่</button>
+</section>
+
+<section id="section-worth" class="section">
+  <div class="section-title">มูลค่าสุทธิ</div>
+  <div class="section-sub">Assets, liabilities, and the difference.</div>
+  <div class="subnav">
+    <button class="subnav-btn active" data-sub-w="assets">สินทรัพย์</button>
+    <button class="subnav-btn" data-sub-w="liab">หนี้สิน</button>
+  </div>
+  <div class="subsection active" id="subw-assets">
+    <div class="section-label">สินทรัพย์ — แตะเพื่อแก้ไข</div>
+    <div id="assetList"></div>
+    <button class="btn-add" onclick="addItem('asset')">+ เพิ่มสินทรัพย์</button>
+    <div class="total-row" style="background: var(--accent);">
+      <span class="total-label">รวมสินทรัพย์</span>
+      <span class="total-value" id="assetTotalVal">0</span>
+    </div>
+  </div>
+  <div class="subsection" id="subw-liab">
+    <div class="section-label">หนี้สิน — แตะเพื่อแก้ไข</div>
+    <div id="liabList"></div>
+    <button class="btn-add" onclick="addItem('liability')">+ เพิ่มหนี้สิน</button>
+    <div class="total-row" style="background: var(--bad);">
+      <span class="total-label">รวมหนี้สิน</span>
+      <span class="total-value" id="liabTotalVal">0</span>
+    </div>
+  </div>
+  <div class="hero mt-3">
+    <div class="hero-label">Net Worth</div>
+    <div class="hero-value" id="netWorthVal2">0<span class="currency">฿</span></div>
+  </div>
+</section>
+
+<section id="section-settings" class="section">
+  <div class="section-title">ตั้งค่า</div>
+  <div class="section-sub">Sync, backup, and configuration.</div>
+
+  <div class="setting-block">
+    <div class="setting-title">เดือนปัจจุบัน</div>
+    <div class="setting-text">
+      Active month: <strong id="currentMonthLabel">-</strong>
+    </div>
+    <button class="btn btn-secondary" onclick="manualCloseMonth()">📅 ปิดเดือนและเริ่มใหม่</button>
+  </div>
+
+  <div class="setting-block">
+    <div class="setting-title">📜 ประวัติเดือนเก่า</div>
+    <div class="setting-text">Snapshot ที่บันทึกไว้</div>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="setting-block">
+    <div class="setting-title">Cloud Sync (Google Sheets)</div>
+    <div class="setting-text">Sync data ไป Google Sheets ผ่าน Apps Script Web App URL.</div>
+    <div class="field"><label>Apps Script URL</label><input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <button class="btn" onclick="testSync()">ทดสอบ Sync</button>
+    <button class="btn btn-secondary mt-3" onclick="forceSync()">Sync ทันที</button>
+  </div>
+  <div class="setting-block">
+    <div class="setting-title">Backup / Restore</div>
+    <div class="setting-text">Export ข้อมูลเป็นไฟล์ JSON สำหรับ backup</div>
+    <button class="btn btn-secondary" onclick="exportData()">📥 Export JSON</button>
+    <div style="margin-top: 10px;">
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 Import JSON</button>
+    </div>
+  </div>
+  <div class="setting-block">
+    <div class="setting-title">Reset</div>
+    <div class="setting-text">ล้างข้อมูลในเครื่อง — Cloud ใน Google Sheets ไม่ถูกแตะ</div>
+    <button class="btn btn-danger" onclick="resetData()">🗑️ ล้างข้อมูล local</button>
+  </div>
+  <div class="setting-block">
+    <div class="setting-title">เกี่ยวกับ</div>
+    <div class="setting-text" style="font-size: 12px;">Ledger v2.0 — Universal Editable Lists<br>ทุก section แก้/เพิ่ม/ลบ รายการได้</div>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="tab active" data-section="home"><span class="tab-icon">⌂</span>HOME</button>
+  <button class="tab" data-section="money"><span class="tab-icon">$</span>MONEY</button>
+  <button class="tab" data-section="cards"><span class="tab-icon">▦</span>CARDS</button>
+  <button class="tab" data-section="pockets"><span class="tab-icon">◔</span>POCKETS</button>
+  <button class="tab" data-section="worth"><span class="tab-icon">◈</span>WORTH</button>
+  <button class="tab" data-section="settings"><span class="tab-icon">⚙</span>SETTINGS</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="addModal" onclick="closeAddModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">เพิ่มรายการใหม่</div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="reconcileModal" onclick="closeReconcileModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="reconcileTitle">Statement Reconciliation</div>
+    <div id="reconcileContent"></div>
+  </div>
+</div>
+
+<script>
+function getCurrentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function monthKeyToLabel(key) {
+  const [y, m] = key.split('-');
+  const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  return `${months[parseInt(m) - 1]} ${parseInt(y) + 543}`;
+}
+
+const DEFAULT_DATA = {
+  version: 4,
+  currentMonth: getCurrentMonthKey(),
+  income: [
+    { id: 'inc1', icon: '💼', name: 'เงินเดือน (SCB)', category: 'Salary', value: 50000 },
+    { id: 'inc2', icon: '🏠', name: 'ค่าเช่าคอนโด', category: 'Rental', value: 0 }
+  ],
+  expenses: [
+    { id: 'exp1', tier: 'T1', icon: '🔒', name: 'ผ่อนรถ', sharedPct: 1.00, prevGross: 8000, currGross: 8000, trackingMode: 'summary', entries: [] },
+    { id: 'exp2', tier: 'T1', icon: '🔒', name: 'คืนญาติ', sharedPct: 1.00, prevGross: 5000, currGross: 5000, trackingMode: 'summary', entries: [] },
+    { id: 'exp3', tier: 'T2', icon: '⚡', name: 'ค่าน้ำ', sharedPct: 0.50, prevGross: 280, currGross: 300, trackingMode: 'summary', entries: [] },
+    { id: 'exp4', tier: 'T2', icon: '⚡', name: 'ค่าไฟ', sharedPct: 0.50, prevGross: 1800, currGross: 1500, trackingMode: 'summary', entries: [] },
+    { id: 'exp5', tier: 'T2', icon: '📡', name: 'เน็ต+โทรศัพท์', sharedPct: 0.50, prevGross: 1500, currGross: 1500, trackingMode: 'summary', entries: [] },
+    { id: 'exp6', tier: 'T3', icon: '🍳', name: 'อาหาร (รวม delivery)', sharedPct: 0.50, prevGross: 7500, currGross: 8000, trackingMode: 'summary', entries: [] },
+    { id: 'exp7', tier: 'T3', icon: '☕', name: 'กาแฟ/ขนมขบเคี้ยว', sharedPct: 1.00, prevGross: 1800, currGross: 2000, trackingMode: 'summary', entries: [] },
+    { id: 'exp8', tier: 'T3', icon: '🎬', name: 'Subscriptions', sharedPct: 0.50, prevGross: 800, currGross: 800, trackingMode: 'summary', entries: [] },
+    { id: 'exp9', tier: 'T3', icon: '🛒', name: 'ของใช้/จิปาถะ', sharedPct: 1.00, prevGross: 2000, currGross: 2500, trackingMode: 'summary', entries: [] },
+    { id: 'exp10', tier: 'T3', icon: '👶', name: 'ค่าเลี้ยงลูก', sharedPct: 0.50, prevGross: 4500, currGross: 5000, trackingMode: 'summary', entries: [] }
+  ],
+  dcaActive: 3000,
+  pockets: [
+    { id: 'p1', icon: '🚫', name: 'P1: Emergency', pct: 0.10, current: 50000, target: 195000, note: 'ห้ามแตะ', pinned: false },
+    { id: 'p2', icon: '🏥', name: 'P2: Medical/ICSI', pct: 0.05, current: 5000, target: 500000, note: 'ICSI fund', pinned: false },
+    { id: 'p3', icon: '📅', name: 'P3: Annual', pct: 0.50, current: 30000, target: 60000, note: 'sinking fund', pinned: false },
+    { id: 'p4', icon: '💳', name: 'P4: Working', pct: 0.35, current: 25000, target: 50000, note: 'ใช้จ่ายเดือนนี้', pinned: false },
+    { id: 'p5', icon: '💸', name: 'P5: Float Provider', pct: 0, current: 0, target: 0, note: 'ภรรยาคืน', isFloat: true, pinned: true }
+  ],
+  assets: [
+    { id: 'a1', icon: '💵', name: 'เงินสด + Pockets', category: 'Cash', value: 225000 },
+    { id: 'a2', icon: '📈', name: 'GPF', category: 'Retirement', value: 350000 },
+    { id: 'a3', icon: '📈', name: 'Cooperative', category: 'Savings', value: 200000 },
+    { id: 'a4', icon: '📈', name: 'กองทุนรวม', category: 'Investment', value: 150000 },
+    { id: 'a5', icon: '₿', name: 'Crypto', category: 'Investment', value: 50000 },
+    { id: 'a6', icon: '🏠', name: 'คอนโด ห้อง 1', category: 'Real Estate', value: 1750000 },
+    { id: 'a7', icon: '🏠', name: 'คอนโด ห้อง 2', category: 'Real Estate', value: 1750000 }
+  ],
+  liabilities: [
+    { id: 'l1', icon: '🚗', name: 'ผ่อนรถ', category: 'Auto', value: 400000 },
+    { id: 'l2', icon: '👨‍👩', name: 'คืนญาติ', category: 'Personal', value: 200000 }
+  ],
+  cards: [],
+  history: {},  // { "2026-04": { expenses, tierTotals, totalNet, totalFloat, income, dca, disposable, snapshotDate } }
+  settings: { appsScriptUrl: '', lastSync: null }
+};
+
+const CATEGORIES = {
+  income: ['Salary', 'Rental', 'Investment', 'Side Income', 'Other'],
+  asset: ['Cash', 'Savings', 'Investment', 'Retirement', 'Real Estate', 'Vehicle', 'Other'],
+  liability: ['Auto', 'Property', 'Personal', 'Credit Card', 'Education', 'Other']
+};
+
+let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+const expandedItems = new Set();
+
+function genId(prefix) { return prefix + Date.now() + Math.random().toString(36).slice(2, 6); }
+
+function loadData() {
+  const stored = localStorage.getItem('ledger_data');
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      
+      // v1 → v4
+      if (!parsed.version || parsed.version < 2) {
+        data = migrateV1toV2(parsed);
+        data.cards = [];
+        data.history = {};
+        data.currentMonth = getCurrentMonthKey();
+        data.expenses.forEach(e => { e.trackingMode = 'summary'; e.entries = []; });
+        data.version = 4;
+        saveData();
+        toast('Migrated v1 → v4');
+        return;
+      }
+      
+      // v2 → v4
+      if (parsed.version === 2) {
+        parsed.cards = parsed.cards || [];
+        parsed.history = {};
+        parsed.currentMonth = getCurrentMonthKey();
+        parsed.expenses.forEach(e => { e.trackingMode = 'summary'; e.entries = []; });
+        parsed.version = 4;
+        data = parsed;
+        saveData();
+        toast('Migrated v2 → v4');
+      }
+      // v3 → v4
+      else if (parsed.version === 3) {
+        parsed.history = {};
+        parsed.currentMonth = getCurrentMonthKey();
+        parsed.expenses.forEach(e => { 
+          if (!e.trackingMode) e.trackingMode = 'summary';
+          if (!e.entries) e.entries = [];
+        });
+        parsed.version = 4;
+        data = parsed;
+        saveData();
+        toast('Migrated v3 → v4');
+      } else {
+        data = parsed;
+      }
+      
+      data.income = data.income || [];
+      data.expenses = data.expenses || [];
+      data.pockets = data.pockets || [];
+      data.assets = data.assets || [];
+      data.liabilities = data.liabilities || [];
+      data.cards = data.cards || [];
+      data.history = data.history || {};
+      data.currentMonth = data.currentMonth || getCurrentMonthKey();
+      data.settings = data.settings || { appsScriptUrl: '', lastSync: null };
+      data.dcaActive = data.dcaActive ?? 0;
+      
+      // Ensure all expenses have trackingMode + entries
+      data.expenses.forEach(e => {
+        if (!e.trackingMode) e.trackingMode = 'summary';
+        if (!e.entries) e.entries = [];
+      });
+      
+      let p5 = data.pockets.find(p => p.id === 'p5' || p.isFloat);
+      if (!p5) {
+        data.pockets.push(JSON.parse(JSON.stringify(DEFAULT_DATA.pockets[4])));
+      } else {
+        p5.isFloat = true;
+        p5.pinned = true;
+      }
+    } catch(e) { data = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+  }
+}
+
+function migrateV1toV2(v1) {
+  const v2 = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  if (v1.income && typeof v1.income === 'object' && !Array.isArray(v1.income)) {
+    v2.income = [];
+    if (v1.income.salary) v2.income.push({ id: genId('inc'), icon: '💼', name: 'เงินเดือน', category: 'Salary', value: v1.income.salary });
+    if (v1.income.rental) v2.income.push({ id: genId('inc'), icon: '🏠', name: 'ค่าเช่า', category: 'Rental', value: v1.income.rental });
+    if (v1.income.other) v2.income.push({ id: genId('inc'), icon: '📥', name: 'รายได้อื่น', category: 'Other', value: v1.income.other });
+  }
+  if (v1.expenses && Array.isArray(v1.expenses)) {
+    v2.expenses = v1.expenses.map(e => ({
+      id: typeof e.id === 'number' ? 'exp' + e.id : (e.id || genId('exp')),
+      tier: e.tier || 'T3', icon: e.icon || '💰', name: e.name || 'รายการ',
+      sharedPct: e.sharedPct ?? 1.00, prevGross: e.prevGross || 0, currGross: e.currGross || 0
+    }));
+  }
+  if (v1.dcaActive) v2.dcaActive = v1.dcaActive;
+  if (v1.pockets && Array.isArray(v1.pockets)) {
+    v2.pockets = v1.pockets.map(p => ({
+      id: p.id || genId('p'), icon: p.icon || '💰',
+      name: p.name ? p.name.replace(/^[^\s]+\s*/, '') : 'Pocket',
+      pct: p.pct || 0, current: p.current || 0, target: p.target || 0,
+      note: p.note || '', isFloat: p.isFloat || false, pinned: p.isFloat || false
+    }));
+  }
+  if (v1.assets && typeof v1.assets === 'object' && !Array.isArray(v1.assets)) {
+    const assetMap = [
+      { key: 'cash', icon: '💵', name: 'เงินสด + Pockets', category: 'Cash' },
+      { key: 'gpf', icon: '📈', name: 'GPF', category: 'Retirement' },
+      { key: 'coop', icon: '📈', name: 'Cooperative', category: 'Savings' },
+      { key: 'funds', icon: '📈', name: 'กองทุนรวม', category: 'Investment' },
+      { key: 'crypto', icon: '₿', name: 'Crypto', category: 'Investment' },
+      { key: 'condo1', icon: '🏠', name: 'คอนโด ห้อง 1', category: 'Real Estate' },
+      { key: 'condo2', icon: '🏠', name: 'คอนโด ห้อง 2', category: 'Real Estate' }
+    ];
+    v2.assets = assetMap.filter(m => v1.assets[m.key] && v1.assets[m.key] > 0).map(m => ({ id: genId('a'), icon: m.icon, name: m.name, category: m.category, value: v1.assets[m.key] }));
+  }
+  if (v1.liabilities && typeof v1.liabilities === 'object' && !Array.isArray(v1.liabilities)) {
+    const liabMap = [
+      { key: 'car', icon: '🚗', name: 'ผ่อนรถ', category: 'Auto' },
+      { key: 'condo1', icon: '🏠', name: 'ผ่อนคอนโด 1', category: 'Property' },
+      { key: 'condo2', icon: '🏠', name: 'ผ่อนคอนโด 2', category: 'Property' },
+      { key: 'family', icon: '👨‍👩', name: 'คืนญาติ', category: 'Personal' },
+      { key: 'cc', icon: '💳', name: 'หนี้บัตรเครดิต', category: 'Credit Card' }
+    ];
+    v2.liabilities = liabMap.filter(m => v1.liabilities[m.key] && v1.liabilities[m.key] > 0).map(m => ({ id: genId('l'), icon: m.icon, name: m.name, category: m.category, value: v1.liabilities[m.key] }));
+  }
+  if (v1.settings) v2.settings = v1.settings;
+  return v2;
+}
+
+function saveData() {
+  localStorage.setItem('ledger_data', JSON.stringify(data));
+  scheduleSync();
+}
+
+function getEffectiveGross(expense) {
+  if (expense.trackingMode === 'itemized' && expense.entries && expense.entries.length > 0) {
+    return expense.entries.reduce((sum, e) => sum + (e.amount || 0), 0);
+  }
+  return expense.currGross || 0;
+}
+
+function calc() {
+  const income = data.income.reduce((a, i) => a + (i.value || 0), 0);
+  const tierTotals = { T1: { gross: 0, net: 0, prevNet: 0, float: 0 }, T2: { gross: 0, net: 0, prevNet: 0, float: 0 }, T3: { gross: 0, net: 0, prevNet: 0, float: 0 } };
+  data.expenses.forEach(e => {
+    const t = tierTotals[e.tier];
+    if (!t) return;
+    const effectiveGross = getEffectiveGross(e);
+    t.gross += effectiveGross;
+    t.net += effectiveGross * (e.sharedPct || 1);
+    t.prevNet += (e.prevGross || 0) * (e.sharedPct || 1);
+    t.float += effectiveGross * (1 - (e.sharedPct || 1));
+  });
+  const totalGross = tierTotals.T1.gross + tierTotals.T2.gross + tierTotals.T3.gross;
+  const totalNet = tierTotals.T1.net + tierTotals.T2.net + tierTotals.T3.net;
+  const totalFloat = tierTotals.T1.float + tierTotals.T2.float + tierTotals.T3.float;
+  const dca = data.dcaActive || 0;
+  const disposable = income - totalNet - dca;
+  const assetTotal = data.assets.reduce((a, x) => a + (x.value || 0), 0);
+  const liabBaseTotal = data.liabilities.reduce((a, x) => a + (x.value || 0), 0);
+  const cardOutstandingTotal = (data.cards || []).reduce((a, c) => a + (c.outstanding || 0), 0);
+  const liabTotal = liabBaseTotal + cardOutstandingTotal;
+  const netWorth = assetTotal - liabTotal;
+  const cashAsset = data.assets.find(a => a.category === 'Cash' || (a.name && (a.name.toLowerCase().includes('เงินสด') || a.name.toLowerCase().includes('cash'))));
+  const cash = cashAsset ? cashAsset.value : 0;
+  const liquid = totalNet > 0 ? cash / totalNet : 0;
+  const savings = income > 0 ? (data.pockets.filter(p => !p.isFloat).reduce((a,p) => a + disposable * (p.pct||0), 0) + dca) / income : 0;
+  const dti = income > 0 ? totalNet / income : 0;
+  const ageOfMoney = totalNet > 0 ? cash / (totalNet / 30) : 0;
+  return { income, totalGross, totalNet, totalFloat, dca, disposable, assetTotal, liabTotal, liabBaseTotal, cardOutstandingTotal, netWorth, cash, liquid, savings, dti, ageOfMoney, tierTotals };
+}
+
+const fmt = (n) => { if (n === null || n === undefined || isNaN(n)) return '0'; return Math.round(n).toLocaleString('th-TH'); };
+const fmtPct = (n, d=0) => { if (n === null || n === undefined || isNaN(n)) return '0%'; return (n * 100).toFixed(d) + '%'; };
+const fmtDelta = (n) => { if (n === null || n === undefined || isNaN(n)) return '0%'; const v = (n * 100).toFixed(0); return (v >= 0 ? '+' : '') + v + '%'; };
+
+function escapeHTML(s) { if (typeof s !== 'string') return ''; return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s) { if (typeof s !== 'string') return ''; return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ============================================================
+// METRIC DEFINITIONS — Definition, formula, thresholds, tips
+// ============================================================
+const METRICS = {
+  netWorth: {
+    label: 'Net Worth',
+    unit: '฿',
+    description: 'มูลค่าสุทธิ — ภาพรวมความมั่งคั่ง คือสิ่งที่เป็นเจ้าของจริงๆ หลังหักหนี้สิน',
+    formula: (c) => `${fmt(c.assetTotal)} − ${fmt(c.liabTotal)} = ${fmt(c.netWorth)}`,
+    formulaLabel: 'สินทรัพย์ − หนี้สิน',
+    valueOf: (c) => c.netWorth,
+    historyValueOf: (h) => (h.assetTotal !== undefined) ? h.assetTotal - h.liabTotal : null,
+    format: (v) => fmt(v),
+    isNegativeWorse: false,
+    thresholds: [
+      { range: '< 0', label: 'ติดลบ', icon: '🔴', test: (v) => v < 0 },
+      { range: '0 – 1M', label: 'เริ่มต้น', icon: '🟡', test: (v) => v >= 0 && v < 1000000 },
+      { range: '1M – 5M', label: 'กำลังสร้าง', icon: '🟢', test: (v) => v >= 1000000 && v < 5000000 },
+      { range: '> 5M', label: 'มั่นคง', icon: '🌟', test: (v) => v >= 5000000 }
+    ],
+    why: 'Net Worth คือ single best indicator ของสุขภาพการเงิน — focus ที่ trend ไม่ใช่ตัวเลข snapshot',
+    tip: (c) => {
+      if (c.netWorth < 0) return '🚨 หนี้มากกว่าทรัพย์ — focus ลด T1 + ลด liability ก่อน';
+      const dtiOk = c.dti <= 0.36;
+      const liquidOk = c.liquid >= 6;
+      const savingsOk = c.savings >= 0.20;
+      const goodCount = [dtiOk, liquidOk, savingsOk].filter(Boolean).length;
+      if (goodCount === 3) return '🌟 ทุก metric อยู่ใน safe zone — focus growth: เพิ่ม DCA + diversify';
+      if (goodCount === 2) return '✅ trajectory ดี — keep going, ดูว่า metric ไหนยังต้อง work on';
+      if (goodCount === 1) return '📈 มี foundation แล้ว — กลับไป fix metric ที่ยัง weak';
+      return '🟡 หลาย metric ต้องปรับ — เริ่มที่ Liquid + Savings ก่อน';
+    }
+  },
+  liquid: {
+    label: 'Liquid',
+    unit: 'months',
+    description: 'อัตราส่วนเงินสดต่อรายจ่าย — ถ้าไม่มีรายได้เลย เงินสดจะใช้ได้กี่เดือน',
+    formula: (c) => `${fmt(c.cash)} ÷ ${fmt(c.totalNet)} = ${c.liquid.toFixed(1)} เดือน`,
+    formulaLabel: 'เงินสด ÷ รายจ่าย Net เดือนนี้',
+    valueOf: (c) => c.liquid,
+    historyValueOf: (h) => null,  // Need both cash and totalNet from h
+    historyValueOfRaw: (h) => {
+      // h doesn't store cash separately — use stored totalNet only if available
+      return null;  // Will compute differently
+    },
+    format: (v) => v.toFixed(1) + ' mo',
+    isNegativeWorse: true,
+    thresholds: [
+      { range: '< 3', label: 'เสี่ยง', icon: '🔴', test: (v) => v < 3 },
+      { range: '3 – 6', label: 'พอใช้', icon: '🟡', test: (v) => v >= 3 && v < 6 },
+      { range: '6 – 12', label: 'ปลอดภัย', icon: '🟢', test: (v) => v >= 6 && v < 12 },
+      { range: '> 12', label: 'มากเกินไป', icon: '💭', test: (v) => v >= 12 }
+    ],
+    why: 'Buffer เงินสด = ความสามารถรับมือเหตุไม่คาดฝัน (เช่น ตกงาน, ICSI emergency, รถเสีย) — ต่ำกว่า 3 เดือนถือว่าเสี่ยงสูง',
+    tip: (c) => {
+      if (c.liquid < 3) return '🚨 ลด T3 ทันที (ลดได้ ' + fmt(c.tierTotals.T3.net) + '/เดือน) + pause DCA → focus build P1';
+      if (c.liquid < 6) return '📈 ดี แต่ยังต้องเพิ่ม — ค่อยๆ build P1 ให้ถึง 6 mo (ตั้งเป้า 6 × ' + fmt(c.totalNet) + ' = ' + fmt(c.totalNet * 6) + ')';
+      if (c.liquid < 12) return '✅ อยู่ใน safe zone — focus growth ได้ พิจารณาเพิ่ม DCA หรือ RMF/ESG';
+      return '💭 อาจมี cash drag — พิจารณาย้ายส่วนเกินเป็น short-term bond fund หรือ DCA เพิ่ม';
+    }
+  },
+  savings: {
+    label: 'Savings',
+    unit: '%',
+    description: 'อัตราการออม — % ของรายได้ที่กันไว้ออม/ลงทุน (Pockets + DCA)',
+    formula: (c) => `(Pocket alloc + DCA) ÷ Income = ${(c.savings * 100).toFixed(1)}%`,
+    formulaLabel: '(เงินใส่ Pockets + DCA) ÷ รายได้',
+    valueOf: (c) => c.savings,
+    historyValueOf: (h) => null,
+    format: (v) => (v * 100).toFixed(0) + '%',
+    isNegativeWorse: true,
+    thresholds: [
+      { range: '< 10%', label: 'ต่ำ', icon: '🔴', test: (v) => v < 0.10 },
+      { range: '10 – 20%', label: 'พอใช้', icon: '🟡', test: (v) => v >= 0.10 && v < 0.20 },
+      { range: '20 – 30%', label: 'ดี', icon: '🟢', test: (v) => v >= 0.20 && v < 0.30 },
+      { range: '> 30%', label: 'ดีเยี่ยม', icon: '🌟', test: (v) => v >= 0.30 }
+    ],
+    why: 'Savings rate คือ accelerator ที่สำคัญที่สุดของ wealth building — 20% คือ minimum สำหรับ retirement security ในอนาคต',
+    tip: (c) => {
+      if (c.savings < 0.10) return '🚨 ออมน้อย — review T3 (ปัจจุบัน ' + fmt(c.tierTotals.T3.net) + '/เดือน) เพื่อหาที่ลด';
+      if (c.savings < 0.20) return '📈 เพิ่มอีก 5%? ลอง subscription review หรือ T3 reduction';
+      if (c.savings < 0.30) return '✅ healthy — เพิ่ม RMF/Thai ESG เพื่อ tax benefit';
+      return '🌟 excellent — diversify เพิ่ม (international funds, gold, real estate)';
+    }
+  },
+  dti: {
+    label: 'DTI',
+    unit: '%',
+    description: 'Debt-to-Income — % ของรายได้ที่ใช้ผ่อนหนี้และค่าใช้จ่ายคงที่',
+    formula: (c) => `${fmt(c.totalNet)} ÷ ${fmt(c.income)} = ${(c.dti * 100).toFixed(1)}%`,
+    formulaLabel: 'รายจ่าย Net ÷ รายได้',
+    valueOf: (c) => c.dti,
+    historyValueOf: (h) => h.income > 0 ? h.totalNet / h.income : null,
+    format: (v) => (v * 100).toFixed(0) + '%',
+    isNegativeWorse: false,  // higher = worse
+    invertChart: true,  // chart higher value should appear at bottom
+    thresholds: [
+      { range: '< 36%', label: 'สบาย', icon: '🟢', test: (v) => v < 0.36 },
+      { range: '36 – 50%', label: 'ระวัง', icon: '🟡', test: (v) => v >= 0.36 && v < 0.50 },
+      { range: '50 – 70%', label: 'อันตราย', icon: '🟠', test: (v) => v >= 0.50 && v < 0.70 },
+      { range: '> 70%', label: 'วิกฤติ', icon: '🔴', test: (v) => v >= 0.70 }
+    ],
+    why: 'DTI < 36% คือ benchmark ที่ธนาคารใช้พิจารณา — สูงกว่านี้ทำให้ลดความสามารถในการกู้ + เครียดทางการเงิน',
+    tip: (c) => {
+      if (c.dti >= 0.70) return '🔴 critical — พิจารณา debt restructuring + ลด T1 ที่ลดได้';
+      if (c.dti >= 0.50) return '🟠 สูง — focus T1 reduction (ปัจจุบัน ' + fmt(c.tierTotals.T1.net) + ') + เพิ่ม income';
+      if (c.dti >= 0.36) return '🟡 พอใช้ — review T1 มีอะไร refinance ได้ไหม';
+      return '🟢 comfortable — สามารถผ่อนเพิ่มได้ถ้าจำเป็น';
+    }
+  },
+  ageOfMoney: {
+    label: 'Age of $',
+    unit: 'days',
+    description: 'อายุเงิน — เงินสดอยู่ในบัญชีเฉลี่ยกี่วันก่อนถูกใช้',
+    formula: (c) => `${fmt(c.cash)} ÷ (${fmt(c.totalNet)}/30) = ${Math.round(c.ageOfMoney)} วัน`,
+    formulaLabel: 'เงินสด ÷ (รายจ่าย/30)',
+    valueOf: (c) => c.ageOfMoney,
+    historyValueOf: (h) => null,
+    format: (v) => Math.round(v) + ' d',
+    isNegativeWorse: true,
+    thresholds: [
+      { range: '< 15', label: 'paycheck-to-paycheck', icon: '🔴', test: (v) => v < 15 },
+      { range: '15 – 30', label: 'มี buffer', icon: '🟡', test: (v) => v >= 15 && v < 30 },
+      { range: '30 – 90', label: 'ปลอดภัย', icon: '🟢', test: (v) => v >= 30 && v < 90 },
+      { range: '> 90', label: 'ดีเยี่ยม', icon: '🌟', test: (v) => v >= 90 }
+    ],
+    why: 'YNAB concept — เงินที่อายุน้อย = ใช้ทันทีที่ได้รับ = paycheck-to-paycheck zone ระดับ 30+ วันคือสัญญาณ financial independence เริ่มต้น',
+    tip: (c) => {
+      if (c.ageOfMoney < 15) return '🚨 paycheck-to-paycheck — build P1 + ลด T3 ทันที';
+      if (c.ageOfMoney < 30) return '📈 เริ่มมี buffer — push ให้ถึง 30 วัน';
+      if (c.ageOfMoney < 90) return '✅ healthy — sustainable';
+      return '🌟 excellent — money working harder? พิจารณา invest ส่วนเกิน';
+    }
+  }
+};
+
+function getActiveThreshold(metric, value) {
+  return metric.thresholds.find(t => t.test(value));
+}
+
+// ============================================================
+// HISTORY DATA AGGREGATOR for chart
+// ============================================================
+function getMetricHistory(metricKey, monthsBack = 12) {
+  const points = [];
+  const monthKeys = Object.keys(data.history || {}).sort();
+  const recentKeys = monthKeys.slice(-monthsBack);
+  
+  recentKeys.forEach(key => {
+    const h = data.history[key];
+    let value = null;
+    if (metricKey === 'netWorth') {
+      // Prefer stored netWorth (v5+), fall back to computed
+      value = (h.netWorth !== undefined) ? h.netWorth :
+              (h.assetTotal !== undefined && h.liabTotal !== undefined) ? h.assetTotal - h.liabTotal :
+              null;
+    } else if (metricKey === 'liquid') {
+      value = (h.liquid !== undefined) ? h.liquid :
+              (h.cash !== undefined && h.totalNet > 0) ? h.cash / h.totalNet :
+              null;
+    } else if (metricKey === 'savings') {
+      value = (h.savings !== undefined) ? h.savings :
+              (h.income > 0) ? (h.dca || 0) / h.income :
+              null;
+    } else if (metricKey === 'dti') {
+      value = (h.dti !== undefined) ? h.dti :
+              (h.income > 0) ? h.totalNet / h.income :
+              null;
+    } else if (metricKey === 'ageOfMoney') {
+      value = (h.ageOfMoney !== undefined) ? h.ageOfMoney :
+              (h.cash !== undefined && h.totalNet > 0) ? h.cash / (h.totalNet / 30) :
+              null;
+    }
+    
+    if (value !== null && !isNaN(value) && isFinite(value)) {
+      points.push({ key, label: monthKeyToLabel(key), value });
+    }
+  });
+  
+  // Add current month (live)
+  const c = calc();
+  let currentValue = METRICS[metricKey].valueOf(c);
+  if (!isNaN(currentValue) && isFinite(currentValue)) {
+    points.push({ 
+      key: data.currentMonth, 
+      label: monthKeyToLabel(data.currentMonth) + ' (live)', 
+      value: currentValue,
+      isLive: true
+    });
+  }
+  
+  return points;
+}
+
+// ============================================================
+// CHART RENDERER (inline SVG)
+// ============================================================
+function renderChart(metricKey, points, options = {}) {
+  if (!points || points.length === 0) {
+    return '<div class="chart-empty">📅 เริ่มเก็บข้อมูล — เปิดหลังปิดเดือนแรก</div>';
+  }
+  if (points.length === 1) {
+    return `<div class="chart-empty">📊 ${points[0].label}: ${METRICS[metricKey].format(points[0].value)} — เก็บข้อมูลเพิ่ม 1+ เดือนเพื่อดู trend</div>`;
+  }
+  
+  const W = 280, H = 80, PAD_L = 8, PAD_R = 8, PAD_T = 10, PAD_B = 18;
+  const innerW = W - PAD_L - PAD_R;
+  const innerH = H - PAD_T - PAD_B;
+  
+  const values = points.map(p => p.value);
+  let minV = Math.min(...values);
+  let maxV = Math.max(...values);
+  
+  const range = maxV - minV;
+  if (range === 0) {
+    minV -= 1; maxV += 1;
+  } else {
+    const padding = range * 0.15;
+    minV -= padding; maxV += padding;
+  }
+  
+  const metric = METRICS[metricKey];
+  const invert = metric.invertChart;
+  
+  const xAt = (i) => PAD_L + (i / (points.length - 1)) * innerW;
+  const yAt = (v) => {
+    const ratio = (v - minV) / (maxV - minV);
+    return invert ? PAD_T + ratio * innerH : PAD_T + innerH - ratio * innerH;
+  };
+  
+  // Build line path
+  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(p.value).toFixed(1)}`).join(' ');
+  
+  // Build area path (under line)
+  const areaD = pathD + ` L ${xAt(points.length - 1).toFixed(1)} ${(PAD_T + innerH).toFixed(1)} L ${xAt(0).toFixed(1)} ${(PAD_T + innerH).toFixed(1)} Z`;
+  
+  // Threshold line (if applicable)
+  let thresholdSVG = '';
+  const goodThreshold = metric.thresholds.find(t => t.icon === '🟢');
+  if (goodThreshold) {
+    let threshVal = null;
+    const m = goodThreshold.range.match(/[\d.]+/);
+    if (m) {
+      threshVal = parseFloat(m[0]);
+      if (metricKey === 'savings' || metricKey === 'dti') threshVal = threshVal / 100;
+      if (threshVal >= minV && threshVal <= maxV) {
+        const y = yAt(threshVal);
+        thresholdSVG = `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${(PAD_L + innerW).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink-muted)" stroke-width="0.5" stroke-dasharray="2,2" opacity="0.4"/>`;
+      }
+    }
+  }
+  
+  // Status color for current point
+  const lastPoint = points[points.length - 1];
+  const lastThreshold = getActiveThreshold(metric, lastPoint.value);
+  const accentColor = lastThreshold ? 
+    (lastThreshold.icon === '🟢' || lastThreshold.icon === '🌟' ? '#2d5f3f' :
+     lastThreshold.icon === '🟡' ? '#b8860b' :
+     lastThreshold.icon === '🟠' ? '#c89638' :
+     '#8b2e2e') : 'var(--accent)';
+  
+  // Points + labels
+  const pointsSVG = points.map((p, i) => {
+    const cx = xAt(i).toFixed(1);
+    const cy = yAt(p.value).toFixed(1);
+    const isLast = i === points.length - 1;
+    const r = isLast ? 4 : 2;
+    const fill = isLast ? accentColor : 'var(--ink-muted)';
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${isLast ? 'stroke="var(--bg)" stroke-width="2"' : ''}/>`;
+  }).join('');
+  
+  // X-axis labels (show first, middle, last)
+  const labelIndices = points.length <= 3 ? points.map((_, i) => i) : [0, Math.floor(points.length / 2), points.length - 1];
+  const xLabels = labelIndices.map(i => {
+    const p = points[i];
+    const month = p.key.split('-')[1];
+    const year = p.key.split('-')[0].slice(-2);
+    return `<text x="${xAt(i).toFixed(1)}" y="${(H - 4).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="JetBrains Mono">${month}/${year}</text>`;
+  }).join('');
+  
+  // Min/Max indicator
+  const summary = `<div class="chart-summary">
+    <span>${points[0].label.split(' ')[0]} ${metric.format(points[0].value)}</span>
+    <span>→ ${metric.format(lastPoint.value)} ${lastPoint.isLive ? '(live)' : ''}</span>
+  </div>`;
+  
+  return `
+    <div class="chart-container">
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="grad-${metricKey}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="${accentColor}" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        ${thresholdSVG}
+        <path d="${areaD}" fill="url(#grad-${metricKey})"/>
+        <path d="${pathD}" fill="none" stroke="${accentColor}" stroke-width="1.8" stroke-linejoin="round"/>
+        ${pointsSVG}
+        ${xLabels}
+      </svg>
+    </div>
+    ${summary}
+  `;
+}
+
+// ============================================================
+// RENDER EXPANDED METRIC CARD
+// ============================================================
+function renderMetricCard(metricKey, isHero = false) {
+  const c = calc();
+  const metric = METRICS[metricKey];
+  const value = metric.valueOf(c);
+  const threshold = getActiveThreshold(metric, value);
+  const points = getMetricHistory(metricKey, 12);
+  
+  // Compute trend
+  let trendText = '';
+  if (points.length >= 2) {
+    const first = points[0].value;
+    const last = points[points.length - 1].value;
+    if (first !== 0) {
+      const change = ((last - first) / Math.abs(first)) * 100;
+      const arrow = change > 0 ? '↑' : (change < 0 ? '↓' : '→');
+      trendText = `${arrow} ${Math.abs(change).toFixed(1)}% (${points.length} เดือน)`;
+    }
+  }
+  
+  const thresholdsHTML = metric.thresholds.map(t => {
+    const isActive = threshold && t.range === threshold.range;
+    return `
+      <div class="threshold-row ${isActive ? 'active' : ''}">
+        <span class="threshold-icon">${t.icon}</span>
+        <span>${t.label}</span>
+        <span class="threshold-range">${t.range}</span>
+      </div>
+    `;
+  }).join('');
+  
+  return `
+    <div class="metric-section">
+      <div class="metric-section-label">ความหมาย</div>
+      <div class="metric-text">${metric.description}</div>
+    </div>
+    <div class="metric-section">
+      <div class="metric-section-label">สูตร</div>
+      <div class="metric-text" style="font-size: 11px; margin-bottom: 6px; font-style: italic;">${metric.formulaLabel}</div>
+      <div class="metric-formula">${metric.formula(c)}</div>
+    </div>
+    <div class="metric-section">
+      <div class="metric-section-label">เกณฑ์</div>
+      <div class="thresholds">${thresholdsHTML}</div>
+    </div>
+    <div class="metric-section">
+      <div class="metric-section-label">12 เดือนล่าสุด ${trendText ? `· ${trendText}` : ''}</div>
+      ${renderChart(metricKey, points)}
+    </div>
+    <div class="metric-section">
+      <div class="metric-section-label">ทำไมสำคัญ</div>
+      <div class="metric-text">${metric.why}</div>
+    </div>
+    <div class="metric-section">
+      <div class="metric-section-label">คำแนะนำ</div>
+      <div class="metric-tip">${metric.tip(c)}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// METRIC EXPAND/COLLAPSE STATE
+// ============================================================
+const expandedMetrics = new Set();
+let heroExpanded = false;
+
+function toggleMetric(key) {
+  if (expandedMetrics.has(key)) expandedMetrics.delete(key);
+  else expandedMetrics.add(key);
+  renderMetrics();
+}
+
+function toggleHero() {
+  heroExpanded = !heroExpanded;
+  renderHero();
+}
+
+function renderHero() {
+  const heroEl = document.getElementById('heroNetWorth');
+  const detailEl = document.getElementById('heroDetail');
+  if (!heroEl || !detailEl) return;
+  
+  if (heroExpanded) {
+    heroEl.classList.add('expanded');
+    detailEl.innerHTML = renderMetricCard('netWorth', true);
+  } else {
+    heroEl.classList.remove('expanded');
+    detailEl.innerHTML = '';
+  }
+}
+
+function renderMetrics() {
+  const c = calc();
+  const grid = document.getElementById('metricsGrid');
+  if (!grid) return;
+  
+  const metrics = ['liquid', 'savings', 'dti', 'ageOfMoney'];
+  
+  grid.innerHTML = metrics.map(key => {
+    const metric = METRICS[key];
+    const value = metric.valueOf(c);
+    const threshold = getActiveThreshold(metric, value);
+    const isExpanded = expandedMetrics.has(key);
+    
+    const statusIcon = threshold ? threshold.icon : '—';
+    const statusColor = threshold ?
+      (threshold.icon === '🟢' || threshold.icon === '🌟' ? 'var(--good)' :
+       threshold.icon === '🟡' ? 'var(--warn)' :
+       threshold.icon === '🟠' ? '#c89638' :
+       'var(--bad)') : 'var(--ink-muted)';
+    
+    let displayValue = '';
+    if (key === 'liquid') displayValue = `${value.toFixed(1)}<span class="unit">months</span>`;
+    else if (key === 'savings') displayValue = `${(value * 100).toFixed(0)}<span class="unit">%</span>`;
+    else if (key === 'dti') displayValue = `${(value * 100).toFixed(0)}<span class="unit">%</span>`;
+    else if (key === 'ageOfMoney') displayValue = `${Math.round(value)}<span class="unit">days</span>`;
+    
+    const targetText = {
+      liquid: 'target ≥ 6',
+      savings: 'target ≥ 20%',
+      dti: 'target ≤ 36%',
+      ageOfMoney: 'target ≥ 30'
+    }[key];
+    
+    return `
+      <div class="metric ${isExpanded ? 'expanded' : ''}" onclick="toggleMetric('${key}')">
+        <span class="metric-status" style="color: ${statusColor};">${statusIcon}</span>
+        <div class="metric-label">${metric.label}</div>
+        <div class="metric-value">${displayValue}</div>
+        <div class="metric-target">${targetText}</div>
+        <div class="metric-detail">${isExpanded ? renderMetricCard(key) : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+
+function render() {
+  const c = calc();
+  document.getElementById('netWorthVal').innerHTML = fmt(c.netWorth) + '<span class="currency">฿</span>';
+  document.getElementById('netWorthVal2').innerHTML = fmt(c.netWorth) + '<span class="currency">฿</span>';
+  const fc = document.getElementById('floatCard');
+  if (c.totalFloat > 0) { fc.style.display = 'flex'; document.getElementById('floatVal').textContent = fmt(c.totalFloat); }
+  else { fc.style.display = 'none'; }
+  
+  // New: render expandable metrics + hero
+  renderMetrics();
+  renderHero();
+  
+  renderHomeTiers(c);
+  renderHomePockets(c);
+  renderIncomeList();
+  document.getElementById('incomeTotalVal').textContent = fmt(c.income);
+  renderExpenseList(c);
+  renderExpenseTierSummary(c);
+  document.getElementById('exp_net_total').textContent = fmt(c.totalNet);
+  document.getElementById('exp_float_total').textContent = fmt(c.totalFloat);
+  document.getElementById('dca_active').value = data.dcaActive || 0;
+  document.getElementById('disp_income').textContent = fmt(c.income);
+  document.getElementById('disp_expense').textContent = fmt(c.totalNet);
+  document.getElementById('disp_dca').textContent = fmt(c.dca);
+  document.getElementById('disposable').textContent = fmt(c.disposable);
+  renderPocketsList(c);
+  renderAssetList();
+  renderLiabilityList();
+  renderCardList();
+  renderHistoryView();
+  document.getElementById('assetTotalVal').textContent = fmt(c.assetTotal);
+  document.getElementById('liabTotalVal').textContent = fmt(c.liabTotal);
+  document.getElementById('appsScriptUrl').value = data.settings.appsScriptUrl || '';
+  const monthLabel = document.getElementById('currentMonthLabel');
+  if (monthLabel) monthLabel.textContent = monthKeyToLabel(data.currentMonth || getCurrentMonthKey());
+}
+
+function renderHomeTiers(c) {
+  const meanings = { T1: 'ลดไม่ได้', T2: 'ลดยาก', T3: 'ลดได้ทันที' };
+  document.getElementById('homeTierList').innerHTML = ['T1', 'T2', 'T3'].map(t => {
+    const td = c.tierTotals[t];
+    const pct = c.income > 0 ? td.net / c.income : 0;
+    const delta = td.prevNet > 0 ? (td.net - td.prevNet) / td.prevNet : 0;
+    return `<div class="tier-row"><div class="tier-row-label"><div class="tier-badge ${t.toLowerCase()}">${t}</div><span>${meanings[t]}</span></div><div><span class="tier-row-net">${fmt(td.net)}</span><span class="tier-row-pct">${fmtPct(pct)} · ${fmtDelta(delta)}</span></div></div>`;
+  }).join('');
+}
+
+function renderHomePockets(c) {
+  const html = data.pockets.filter(p => !p.isFloat).map(p => {
+    const allocated = c.disposable * (p.pct || 0);
+    return `<div class="item" style="cursor: default;"><div class="item-row" style="cursor: default;"><div class="item-icon">${p.icon}</div><div class="item-info"><div class="item-name">${escapeHTML(p.name)}</div><div class="item-meta">+${fmt(allocated)}/เดือน · เป้า ${fmt(p.target)}</div></div><div class="item-value">${fmt(p.current)}</div></div></div>`;
+  }).join('');
+  document.getElementById('homePocketList').innerHTML = html;
+  const totalPct = data.pockets.filter(p => !p.isFloat).reduce((a,p) => a + (p.pct||0), 0);
+  document.getElementById('pocketTotalMeta').textContent = `Total: ${fmtPct(totalPct)}`;
+}
+
+function renderIncomeList() {
+  const html = data.income.map(item => `
+    <div class="item ${expandedItems.has(item.id) ? 'expanded' : ''}" data-id="${item.id}">
+      <div class="item-row" onclick="toggleItem('${item.id}')">
+        <div class="item-icon">${item.icon}</div>
+        <div class="item-info">
+          <div class="item-name">${escapeHTML(item.name)}</div>
+          <div class="item-meta">${escapeHTML(item.category || '')}</div>
+        </div>
+        <div class="item-value income">${fmt(item.value)}</div>
+      </div>
+      <div class="item-detail">
+        <div class="field-grid">
+          <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(item.icon)}" onchange="updateField('income', '${item.id}', 'icon', this.value)"></div>
+          <div class="field"><label>Category</label><select onchange="updateField('income', '${item.id}', 'category', this.value)">${CATEGORIES.income.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label>ชื่อรายการ</label><input type="text" value="${escapeAttr(item.name)}" onchange="updateField('income', '${item.id}', 'name', this.value)"></div>
+        <div class="field"><label>ค่า/เดือน</label><input type="number" inputmode="numeric" value="${item.value || 0}" onchange="updateField('income', '${item.id}', 'value', parseFloat(this.value)||0)"></div>
+        <button class="btn btn-danger btn-small" onclick="deleteItem('income', '${item.id}')">ลบรายการนี้</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('incomeList').innerHTML = html || '<div class="text-muted" style="text-align: center; padding: 20px; font-style: italic;">ยังไม่มีรายการ</div>';
+}
+
+function renderExpenseList(c) {
+  const sorted = [...data.expenses].sort((a,b) => {
+    const tierOrder = { T1: 1, T2: 2, T3: 3 };
+    return (tierOrder[a.tier] - tierOrder[b.tier]) || (a.id > b.id ? 1 : -1);
+  });
+  const html = sorted.map(e => {
+    const effectiveGross = getEffectiveGross(e);
+    const net = effectiveGross * (e.sharedPct || 1);
+    const float = effectiveGross * (1 - (e.sharedPct || 1));
+    const delta = e.prevGross > 0 ? (effectiveGross - e.prevGross) / e.prevGross : 0;
+    const deltaText = delta !== 0 && e.prevGross > 0 ? ` · ${fmtDelta(delta)}` : '';
+    const isExpanded = expandedItems.has(e.id);
+    const isItemized = e.trackingMode === 'itemized';
+    const entryCount = isItemized && e.entries ? e.entries.length : 0;
+    const modeLabel = isItemized ? `📝 ${entryCount} รายการ` : 'Summary';
+    
+    // Sort entries by date desc
+    const sortedEntries = isItemized && e.entries ? [...e.entries].sort((a,b) => (b.date || '').localeCompare(a.date || '')) : [];
+    
+    return `
+      <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${e.id}">
+        <div class="item-row" onclick="toggleItem('${e.id}')">
+          <div class="tier-badge ${e.tier.toLowerCase()}">${e.tier}</div>
+          <div class="item-info">
+            <div class="item-name">${e.icon ? e.icon + ' ' : ''}${escapeHTML(e.name)}</div>
+            <div class="item-meta">${fmtPct(e.sharedPct)} · ${modeLabel}${deltaText}${float > 0 ? ` · float ${fmt(float)}` : ''}</div>
+          </div>
+          <div class="item-value">${fmt(net)}</div>
+        </div>
+        <div class="item-detail">
+          
+          <div style="background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 12px;">
+            <div style="font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;">Tracking Mode</div>
+            <div style="display: flex; gap: 6px;">
+              <button class="subnav-btn ${!isItemized ? 'active' : ''}" style="flex: 1; padding: 8px; border-radius: 6px; ${!isItemized ? 'background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0,0,0,0.06);' : 'background: transparent;'}" onclick="updateField('expense', '${e.id}', 'trackingMode', 'summary')">📝 Summary</button>
+              <button class="subnav-btn ${isItemized ? 'active' : ''}" style="flex: 1; padding: 8px; border-radius: 6px; ${isItemized ? 'background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0,0,0,0.06);' : 'background: transparent;'}" onclick="updateField('expense', '${e.id}', 'trackingMode', 'itemized')">📋 Itemized</button>
+            </div>
+          </div>
+          
+          ${isItemized ? `
+            <div style="margin-bottom: 12px;">
+              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px;">รายการเดือนนี้ (${entryCount})</div>
+              ${entryCount > 0 ? sortedEntries.map(entry => `
+                <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 6px; margin-bottom: 4px;">
+                  <span class="mono" style="font-size: 11px; color: var(--ink-muted); min-width: 50px;">${entry.date ? entry.date.slice(5) : '-'}</span>
+                  <span style="flex: 1; font-size: 13px;">${escapeHTML(entry.note || '-')}</span>
+                  <span class="mono" style="font-weight: 500;">${fmt(entry.amount)}</span>
+                  <button onclick="deleteEntry('${e.id}', '${entry.id}')" style="background: none; border: none; color: var(--bad); font-size: 16px; cursor: pointer; padding: 2px 6px;">×</button>
+                </div>
+              `).join('') : '<div class="text-muted" style="font-size: 12px; font-style: italic; text-align: center; padding: 12px;">ยังไม่มีรายการ</div>'}
+              <button class="btn-add" onclick="openQuickAdd('${e.id}')" style="margin-top: 8px;">+ เพิ่ม Entry</button>
+            </div>
+            <div class="field" style="background: var(--good-bg); padding: 10px; border-radius: 6px;">
+              <label style="color: var(--good);">รวม Gross (auto)</label>
+              <div style="font-family: 'Fraunces', serif; font-size: 18px; color: var(--good);">${fmt(effectiveGross)} บาท</div>
+            </div>
+          ` : `
+            <div class="field-grid">
+              <div class="field"><label>เดือนก่อน (gross)</label><input type="number" inputmode="numeric" value="${e.prevGross || 0}" onchange="updateField('expense', '${e.id}', 'prevGross', parseFloat(this.value)||0)"></div>
+              <div class="field"><label>เดือนนี้ (gross)</label><input type="number" inputmode="numeric" value="${e.currGross || 0}" onchange="updateField('expense', '${e.id}', 'currGross', parseFloat(this.value)||0)"></div>
+            </div>
+          `}
+          
+          <div class="divider"></div>
+          
+          <div class="field-grid">
+            <div class="field"><label>Tier</label><select onchange="updateField('expense', '${e.id}', 'tier', this.value)"><option value="T1" ${e.tier === 'T1' ? 'selected' : ''}>🔴 T1</option><option value="T2" ${e.tier === 'T2' ? 'selected' : ''}>🟡 T2</option><option value="T3" ${e.tier === 'T3' ? 'selected' : ''}>🟢 T3</option></select></div>
+            <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(e.icon || '')}" onchange="updateField('expense', '${e.id}', 'icon', this.value)"></div>
+          </div>
+          <div class="field"><label>ชื่อรายการ</label><input type="text" value="${escapeAttr(e.name)}" onchange="updateField('expense', '${e.id}', 'name', this.value)"></div>
+          <div class="field"><label>% ที่ออกเอง</label><select onchange="updateField('expense', '${e.id}', 'sharedPct', parseFloat(this.value))"><option value="1.00" ${e.sharedPct === 1.00 ? 'selected' : ''}>100% (คนเดียว)</option><option value="0.50" ${e.sharedPct === 0.50 ? 'selected' : ''}>50% (หาร)</option><option value="0.00" ${e.sharedPct === 0.00 ? 'selected' : ''}>0% (ภรรยาออก)</option></select></div>
+          <div class="field" style="background: var(--good-bg); padding: 10px; border-radius: 6px;"><label style="color: var(--good);">Net (อัตโนมัติ)</label><div style="font-family: 'Fraunces', serif; font-size: 18px; color: var(--good);">${fmt(net)} บาท</div></div>
+          <button class="btn btn-danger btn-small" onclick="deleteItem('expense', '${e.id}')">ลบรายการนี้</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('expList').innerHTML = html || '<div class="text-muted" style="text-align: center; padding: 20px; font-style: italic;">ยังไม่มีรายการ</div>';
+}
+
+function renderExpenseTierSummary(c) {
+  const meanings = { T1: '🔴 ลดไม่ได้', T2: '🟡 ลดยาก', T3: '🟢 ลดได้ทันที' };
+  document.getElementById('expTierSummary').innerHTML = ['T1', 'T2', 'T3'].map(t => {
+    const td = c.tierTotals[t];
+    const pct = c.income > 0 ? td.net / c.income : 0;
+    return `<div class="tier-row"><div class="tier-row-label"><div class="tier-badge ${t.toLowerCase()}">${t}</div><span>${meanings[t]}</span></div><div><span class="tier-row-net">${fmt(td.net)}</span><span class="tier-row-pct">${fmtPct(pct)}</span></div></div>`;
+  }).join('');
+}
+
+function renderPocketsList(c) {
+  const html = data.pockets.map(p => {
+    const isExpanded = expandedItems.has(p.id);
+    if (p.isFloat) {
+      const matched = Math.abs((p.current||0) - c.totalFloat) < 100;
+      return `
+        <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${p.id}">
+          <div class="item-row" onclick="toggleItem('${p.id}')">
+            <div class="item-icon">${p.icon}</div>
+            <div class="item-info">
+              <div class="item-name">${escapeHTML(p.name)} ${p.pinned ? '📌' : ''}</div>
+              <div class="item-meta">expected ${fmt(c.totalFloat)} · ${matched ? '✓ matched' : '⚠ mismatched'}</div>
+            </div>
+            <div class="item-value text-warn">${fmt(p.current)}</div>
+          </div>
+          <div class="item-detail">
+            <div class="field-grid">
+              <div class="field"><label>Expected</label><input type="text" value="${fmt(c.totalFloat)}" disabled style="background: var(--line-soft);"></div>
+              <div class="field"><label>Actual (ใน MAKE)</label><input type="number" inputmode="numeric" value="${p.current || 0}" onchange="updateField('pocket', '${p.id}', 'current', parseFloat(this.value)||0)"></div>
+            </div>
+            <div class="field" style="background: ${matched ? 'var(--good-bg)' : 'var(--warn-bg)'}; padding: 10px; border-radius: 6px;"><label style="color: ${matched ? 'var(--good)' : 'var(--warn)'};">สถานะ</label><div style="font-size: 13px;">${matched ? '✓ ตรงกับยอดที่คำนวณ' : '⚠ ตรวจสอบความตรงกัน — ควรย้ายเงินใน MAKE Pocket 5'}</div></div>
+            <p style="font-size: 11px; color: var(--ink-muted); font-style: italic; margin-top: 8px;">📌 Pinned — ลบไม่ได้เพราะระบบใช้</p>
+          </div>
+        </div>
+      `;
+    }
+    const pctFull = p.target > 0 ? p.current / p.target : 0;
+    const allocated = c.disposable * (p.pct || 0);
+    return `
+      <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${p.id}">
+        <div class="item-row" onclick="toggleItem('${p.id}')">
+          <div class="item-icon">${p.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${escapeHTML(p.name)} ${p.pinned ? '📌' : ''}</div>
+            <div class="item-meta">+${fmt(allocated)}/เดือน (${fmtPct(p.pct)}) · เป้า ${fmt(p.target)}</div>
+          </div>
+          <div class="item-value">${fmt(p.current)}</div>
+        </div>
+        <div class="pocket-bar" style="margin: 8px 0 0;"><div class="pocket-bar-fill" style="width: ${Math.min(pctFull * 100, 100)}%;"></div></div>
+        <div class="item-detail">
+          <div class="field-grid">
+            <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(p.icon)}" onchange="updateField('pocket', '${p.id}', 'icon', this.value)"></div>
+            <div class="field"><label>%</label><input type="number" step="0.01" inputmode="decimal" value="${p.pct || 0}" onchange="updateField('pocket', '${p.id}', 'pct', parseFloat(this.value)||0)"></div>
+          </div>
+          <div class="field"><label>ชื่อ Pocket</label><input type="text" value="${escapeAttr(p.name)}" onchange="updateField('pocket', '${p.id}', 'name', this.value)"></div>
+          <div class="field-grid">
+            <div class="field"><label>ปัจจุบัน</label><input type="number" inputmode="numeric" value="${p.current || 0}" onchange="updateField('pocket', '${p.id}', 'current', parseFloat(this.value)||0)"></div>
+            <div class="field"><label>เป้าหมาย</label><input type="number" inputmode="numeric" value="${p.target || 0}" onchange="updateField('pocket', '${p.id}', 'target', parseFloat(this.value)||0)"></div>
+          </div>
+          <div class="field"><label>Note</label><input type="text" value="${escapeAttr(p.note || '')}" onchange="updateField('pocket', '${p.id}', 'note', this.value)"></div>
+          ${p.pinned ? '<p style="font-size: 11px; color: var(--ink-muted); font-style: italic; margin: 8px 0;">📌 Pinned — unpin ก่อนถ้าต้องการลบ</p>' : ''}
+          <button class="btn btn-secondary btn-small" onclick="updateField('pocket', '${p.id}', 'pinned', ${!p.pinned})">${p.pinned ? '📌 Unpin' : '📌 Pin'}</button>
+          ${!p.pinned ? `<button class="btn btn-danger btn-small mt-3" onclick="deleteItem('pocket', '${p.id}')">ลบ Pocket นี้</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('pocketList').innerHTML = html;
+}
+
+function renderAssetList() {
+  const html = data.assets.map(a => {
+    const isExpanded = expandedItems.has(a.id);
+    return `
+      <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${a.id}">
+        <div class="item-row" onclick="toggleItem('${a.id}')">
+          <div class="item-icon">${a.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${escapeHTML(a.name)}</div>
+            <div class="item-meta">${escapeHTML(a.category || '')}</div>
+          </div>
+          <div class="item-value income">${fmt(a.value)}</div>
+        </div>
+        <div class="item-detail">
+          <div class="field-grid">
+            <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(a.icon)}" onchange="updateField('asset', '${a.id}', 'icon', this.value)"></div>
+            <div class="field"><label>Category</label><select onchange="updateField('asset', '${a.id}', 'category', this.value)">${CATEGORIES.asset.map(c => `<option value="${c}" ${a.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          </div>
+          <div class="field"><label>ชื่อสินทรัพย์</label><input type="text" value="${escapeAttr(a.name)}" onchange="updateField('asset', '${a.id}', 'name', this.value)"></div>
+          <div class="field"><label>มูลค่า (บาท)</label><input type="number" inputmode="numeric" value="${a.value || 0}" onchange="updateField('asset', '${a.id}', 'value', parseFloat(this.value)||0)"></div>
+          <button class="btn btn-danger btn-small" onclick="deleteItem('asset', '${a.id}')">ลบรายการนี้</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('assetList').innerHTML = html || '<div class="text-muted" style="text-align: center; padding: 20px; font-style: italic;">ยังไม่มีสินทรัพย์</div>';
+}
+
+function renderLiabilityList() {
+  const html = data.liabilities.map(l => {
+    const isExpanded = expandedItems.has(l.id);
+    return `
+      <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${l.id}">
+        <div class="item-row" onclick="toggleItem('${l.id}')">
+          <div class="item-icon">${l.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${escapeHTML(l.name)}</div>
+            <div class="item-meta">${escapeHTML(l.category || '')}</div>
+          </div>
+          <div class="item-value liability">${fmt(l.value)}</div>
+        </div>
+        <div class="item-detail">
+          <div class="field-grid">
+            <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(l.icon)}" onchange="updateField('liability', '${l.id}', 'icon', this.value)"></div>
+            <div class="field"><label>Category</label><select onchange="updateField('liability', '${l.id}', 'category', this.value)">${CATEGORIES.liability.map(c => `<option value="${c}" ${l.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          </div>
+          <div class="field"><label>ชื่อหนี้สิน</label><input type="text" value="${escapeAttr(l.name)}" onchange="updateField('liability', '${l.id}', 'name', this.value)"></div>
+          <div class="field"><label>ยอดคงเหลือ</label><input type="number" inputmode="numeric" value="${l.value || 0}" onchange="updateField('liability', '${l.id}', 'value', parseFloat(this.value)||0)"></div>
+          <button class="btn btn-danger btn-small" onclick="deleteItem('liability', '${l.id}')">ลบรายการนี้</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('liabList').innerHTML = html || '<div class="text-muted" style="text-align: center; padding: 20px; font-style: italic;">ยังไม่มีหนี้สิน</div>';
+}
+
+// ============================================================
+// QUICK ADD ENTRY (for itemized expenses)
+// ============================================================
+let quickAddExpenseId = null;
+
+function openQuickAdd(expenseId) {
+  quickAddExpenseId = expenseId;
+  const expense = data.expenses.find(e => e.id === expenseId);
+  if (!expense) return;
+  
+  const today = new Date().toISOString().slice(0, 10);
+  
+  document.getElementById('reconcileTitle').textContent = `+ ${expense.icon || ''} ${expense.name}`;
+  document.getElementById('reconcileContent').innerHTML = `
+    <div style="font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; font-style: italic;">เพิ่ม entry สำหรับ "${escapeHTML(expense.name)}"</div>
+    <div class="field">
+      <label>วันที่</label>
+      <input type="date" id="qa_date" value="${today}">
+    </div>
+    <div class="field">
+      <label>ยอด (gross บาท)</label>
+      <input type="number" inputmode="numeric" id="qa_amount" placeholder="0">
+    </div>
+    <div class="field">
+      <label>Note (optional)</label>
+      <input type="text" id="qa_note" placeholder="เช่น ตลาดสด, Foodpanda">
+    </div>
+    <button class="btn mt-3" onclick="confirmQuickAdd()">+ เพิ่ม Entry</button>
+    <button class="btn btn-secondary mt-3" onclick="closeReconcileModal()">ยกเลิก</button>
+  `;
+  document.getElementById('reconcileModal').classList.add('show');
+  
+  // Focus on amount input
+  setTimeout(() => {
+    const amountEl = document.getElementById('qa_amount');
+    if (amountEl) amountEl.focus();
+  }, 200);
+}
+
+function confirmQuickAdd() {
+  const expense = data.expenses.find(e => e.id === quickAddExpenseId);
+  if (!expense) return;
+  
+  const date = document.getElementById('qa_date').value;
+  const amount = parseFloat(document.getElementById('qa_amount').value) || 0;
+  const note = document.getElementById('qa_note').value.trim();
+  
+  if (amount === 0) {
+    toast('กรอกยอด');
+    return;
+  }
+  
+  if (!expense.entries) expense.entries = [];
+  expense.entries.push({
+    id: genId('en'),
+    date: date,
+    amount: amount,
+    note: note
+  });
+  
+  // Auto-set trackingMode if not already
+  if (expense.trackingMode !== 'itemized') {
+    expense.trackingMode = 'itemized';
+  }
+  
+  saveData();
+  closeReconcileModal();
+  render();
+  toast('+ เพิ่ม entry แล้ว');
+  quickAddExpenseId = null;
+}
+
+function deleteEntry(expenseId, entryId) {
+  const expense = data.expenses.find(e => e.id === expenseId);
+  if (!expense || !expense.entries) return;
+  if (!confirm('ลบ entry นี้?')) return;
+  expense.entries = expense.entries.filter(e => e.id !== entryId);
+  saveData();
+  render();
+  toast('ลบ entry แล้ว');
+}
+
+// ============================================================
+// MONTH ROLLOVER
+// ============================================================
+function checkMonthRollover() {
+  const todayKey = getCurrentMonthKey();
+  if (!data.currentMonth) {
+    data.currentMonth = todayKey;
+    saveData();
+    return;
+  }
+  if (data.currentMonth !== todayKey) {
+    // Different month detected — show prompt
+    showRolloverPrompt(data.currentMonth, todayKey);
+  }
+}
+
+let rolloverState = { fromMonth: '', toMonth: '', decisions: {} };
+
+function showRolloverPrompt(fromMonth, toMonth) {
+  rolloverState.fromMonth = fromMonth;
+  rolloverState.toMonth = toMonth;
+  rolloverState.decisions = {};
+  
+  // Smart defaults: T1 = keep, T2/T3 = reset, itemized = reset entries
+  data.expenses.forEach(e => {
+    let defaultAction;
+    if (e.trackingMode === 'itemized') {
+      defaultAction = 'reset_entries';  // Reset entries
+    } else if (e.tier === 'T1') {
+      defaultAction = 'keep';  // Keep value
+    } else {
+      defaultAction = 'reset';  // Reset to 0
+    }
+    rolloverState.decisions[e.id] = defaultAction;
+  });
+  
+  renderRolloverDialog();
+  document.getElementById('reconcileModal').classList.add('show');
+}
+
+function renderRolloverDialog() {
+  const fromLabel = monthKeyToLabel(rolloverState.fromMonth);
+  const toLabel = monthKeyToLabel(rolloverState.toMonth);
+  
+  document.getElementById('reconcileTitle').textContent = `📅 ปิดเดือน ${fromLabel}`;
+  
+  const expensesHTML = data.expenses.map(e => {
+    const effectiveGross = getEffectiveGross(e);
+    const decision = rolloverState.decisions[e.id] || 'reset';
+    const isItemized = e.trackingMode === 'itemized';
+    
+    return `
+      <div style="background: var(--bg); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px; margin-bottom: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <div class="tier-badge ${e.tier.toLowerCase()}">${e.tier}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${e.icon ? e.icon + ' ' : ''}${escapeHTML(e.name)}</div>
+            <div style="font-size: 10px; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace;">เดือนที่แล้ว: ${fmt(effectiveGross)}${isItemized ? ` (${e.entries.length} entries)` : ''}</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 4px;">
+          <button class="subnav-btn ${decision === 'keep' ? 'active' : ''}" style="flex: 1; padding: 6px; font-size: 11px; ${decision === 'keep' ? 'background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0,0,0,0.06); color: var(--ink);' : 'background: transparent;'}" onclick="setRolloverDecision('${e.id}', 'keep')">คงไว้</button>
+          <button class="subnav-btn ${decision === 'reset' || decision === 'reset_entries' ? 'active' : ''}" style="flex: 1; padding: 6px; font-size: 11px; ${decision === 'reset' || decision === 'reset_entries' ? 'background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0,0,0,0.06); color: var(--ink);' : 'background: transparent;'}" onclick="setRolloverDecision('${e.id}', '${isItemized ? 'reset_entries' : 'reset'}')">รีเซต</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('reconcileContent').innerHTML = `
+    <div style="background: var(--warn-bg); border: 1px solid var(--warn); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+      <div style="font-size: 13px; color: var(--ink); line-height: 1.6;">
+        <strong>ปิดเดือน ${fromLabel}</strong><br>
+        ระบบจะ snapshot ข้อมูลและเริ่มเดือน <strong>${toLabel}</strong> ให้ครับ
+      </div>
+    </div>
+    
+    <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px;">เลือกการรีเซตแต่ละรายการ</div>
+    <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+      <button class="btn btn-secondary btn-small" style="flex: 1; padding: 8px; font-size: 11px;" onclick="applyRolloverPreset('all_keep')">คงทั้งหมด</button>
+      <button class="btn btn-secondary btn-small" style="flex: 1; padding: 8px; font-size: 11px;" onclick="applyRolloverPreset('all_reset')">รีเซตทั้งหมด</button>
+      <button class="btn btn-secondary btn-small" style="flex: 1; padding: 8px; font-size: 11px;" onclick="applyRolloverPreset('smart')">Smart</button>
+    </div>
+    
+    ${expensesHTML}
+    
+    <div style="background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 12px; font-size: 11px; color: var(--ink-muted);">
+      💾 ระบบจะ auto-export JSON ก่อน rollover เพื่อความปลอดภัย
+    </div>
+    
+    <button class="btn mt-3" style="background: var(--accent); border-color: var(--accent);" onclick="confirmRollover()">✓ ปิดเดือน ${fromLabel} & เริ่ม ${toLabel}</button>
+    <button class="btn btn-secondary mt-3" onclick="cancelRollover()">ยังไม่พร้อม</button>
+  `;
+}
+
+function setRolloverDecision(expenseId, decision) {
+  rolloverState.decisions[expenseId] = decision;
+  renderRolloverDialog();
+}
+
+function applyRolloverPreset(preset) {
+  data.expenses.forEach(e => {
+    const isItemized = e.trackingMode === 'itemized';
+    if (preset === 'all_keep') {
+      rolloverState.decisions[e.id] = 'keep';
+    } else if (preset === 'all_reset') {
+      rolloverState.decisions[e.id] = isItemized ? 'reset_entries' : 'reset';
+    } else { // smart
+      if (isItemized) {
+        rolloverState.decisions[e.id] = 'reset_entries';
+      } else if (e.tier === 'T1') {
+        rolloverState.decisions[e.id] = 'keep';
+      } else {
+        rolloverState.decisions[e.id] = 'reset';
+      }
+    }
+  });
+  renderRolloverDialog();
+}
+
+function confirmRollover() {
+  if (!confirm(`ยืนยันปิดเดือน ${monthKeyToLabel(rolloverState.fromMonth)}?`)) return;
+  
+  // 1. Auto backup
+  try {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ledger-pre-rollover-${rolloverState.fromMonth}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) { console.warn('Backup failed:', e); }
+  
+  // 2. Snapshot to history
+  const c = calc();
+  data.history[rolloverState.fromMonth] = {
+    expenses: JSON.parse(JSON.stringify(data.expenses)),  // deep copy
+    income: c.income,
+    totalGross: c.totalGross,
+    totalNet: c.totalNet,
+    totalFloat: c.totalFloat,
+    dca: c.dca,
+    disposable: c.disposable,
+    tierTotals: c.tierTotals,
+    // Additional for trend charts (v5+)
+    assetTotal: c.assetTotal,
+    liabTotal: c.liabTotal,
+    cash: c.cash,
+    liquid: c.liquid,
+    savings: c.savings,
+    dti: c.dti,
+    ageOfMoney: c.ageOfMoney,
+    netWorth: c.netWorth,
+    snapshotDate: new Date().toISOString()
+  };
+  
+  // 3. Apply rollover decisions
+  data.expenses.forEach(e => {
+    const decision = rolloverState.decisions[e.id] || 'reset';
+    const oldGross = getEffectiveGross(e);
+    
+    // Always update prevGross to reflect last month's effective gross
+    e.prevGross = oldGross;
+    
+    if (decision === 'keep') {
+      // Keep currGross as is, keep entries as is (still active)
+      // Note: this is unusual but allowed (e.g., subscription same as before)
+    } else if (decision === 'reset') {
+      e.currGross = 0;
+    } else if (decision === 'reset_entries') {
+      e.entries = [];
+      e.currGross = 0;
+    }
+  });
+  
+  // 4. Update currentMonth
+  data.currentMonth = rolloverState.toMonth;
+  
+  saveData();
+  closeReconcileModal();
+  rolloverState = { fromMonth: '', toMonth: '', decisions: {} };
+  render();
+  toast(`✓ ปิดเดือนเรียบร้อย`);
+}
+
+function cancelRollover() {
+  closeReconcileModal();
+  rolloverState = { fromMonth: '', toMonth: '', decisions: {} };
+}
+
+function manualCloseMonth() {
+  const today = getCurrentMonthKey();
+  if (data.currentMonth === today) {
+    if (!confirm(`ยังอยู่ในเดือนปัจจุบัน (${monthKeyToLabel(today)}) — ปิดเดือนเลยจริงๆ?`)) return;
+    // Force rollover to next month
+    const [y, m] = today.split('-').map(Number);
+    const nextMonth = m === 12 ? `${y+1}-01` : `${y}-${String(m+1).padStart(2,'0')}`;
+    showRolloverPrompt(today, nextMonth);
+  } else {
+    showRolloverPrompt(data.currentMonth, today);
+  }
+}
+
+// ============================================================
+// HISTORY VIEW
+// ============================================================
+function renderHistoryView() {
+  const historyEl = document.getElementById('historyList');
+  if (!historyEl) return;
+  
+  const months = Object.keys(data.history).sort().reverse();
+  if (months.length === 0) {
+    historyEl.innerHTML = '<div class="text-muted" style="text-align: center; padding: 30px 20px; font-style: italic;">ยังไม่มีประวัติเดือนเก่า — ระบบจะเก็บเมื่อปิดเดือน</div>';
+    return;
+  }
+  
+  historyEl.innerHTML = months.map(monthKey => {
+    const h = data.history[monthKey];
+    const label = monthKeyToLabel(monthKey);
+    return `
+      <div class="item">
+        <div class="item-row">
+          <div class="item-icon">📅</div>
+          <div class="item-info">
+            <div class="item-name">${label}</div>
+            <div class="item-meta">Income ${fmt(h.income)} · Net ${fmt(h.totalNet)} · Float ${fmt(h.totalFloat)}</div>
+          </div>
+          <button class="btn btn-secondary btn-small" style="margin: 0; width: auto;" onclick="exportHistoryMonth('${monthKey}')">📥</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function exportHistoryMonth(monthKey) {
+  const snapshot = data.history[monthKey];
+  if (!snapshot) return;
+  const blob = new Blob([JSON.stringify({ month: monthKey, ...snapshot }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ledger-${monthKey}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`Exported ${monthKeyToLabel(monthKey)}`);
+}
+
+
+function renderCardList() {
+  if (!data.cards) data.cards = [];
+  const cardListEl = document.getElementById('cardList');
+  const summaryEl = document.getElementById('cardsSummary');
+  if (!cardListEl) return;
+  
+  if (data.cards.length === 0) {
+    cardListEl.innerHTML = '<div class="text-muted" style="text-align: center; padding: 30px 20px; font-style: italic;">ยังไม่มีบัตรเครดิต — เพิ่มได้ที่ปุ่มข้างล่าง</div>';
+    if (summaryEl) summaryEl.style.display = 'none';
+    return;
+  }
+  
+  // Summary
+  const totalOutstanding = data.cards.reduce((a, c) => a + (c.outstanding || 0), 0);
+  if (summaryEl) {
+    summaryEl.style.display = 'block';
+    document.getElementById('totalOutstanding').textContent = fmt(totalOutstanding);
+    document.getElementById('cardsCount').textContent = `${data.cards.length} ใบ`;
+  }
+  
+  const html = data.cards.map(c => {
+    const isExpanded = expandedItems.has(c.id);
+    const today = new Date();
+    const cycleDay = c.cycleDay || 25;
+    // Estimate next cycle date
+    let nextCycle = new Date(today.getFullYear(), today.getMonth(), cycleDay);
+    if (today.getDate() > cycleDay) nextCycle = new Date(today.getFullYear(), today.getMonth() + 1, cycleDay);
+    const daysToCycle = Math.ceil((nextCycle - today) / (1000 * 60 * 60 * 24));
+    
+    const lastStmt = c.lastStatement ? new Date(c.lastStatement.date).toLocaleDateString('th-TH') : 'ยังไม่มี';
+    
+    return `
+      <div class="item ${isExpanded ? 'expanded' : ''}" data-id="${c.id}">
+        <div class="item-row" onclick="toggleItem('${c.id}')">
+          <div class="item-icon">${c.icon || '💳'}</div>
+          <div class="item-info">
+            <div class="item-name">${escapeHTML(c.name)}</div>
+            <div class="item-meta">${escapeHTML(c.bank || '')} · ตัด ${c.cycleDay || '-'} · อีก ${daysToCycle} วัน</div>
+          </div>
+          <div class="item-value liability">${fmt(c.outstanding || 0)}</div>
+        </div>
+        <div class="item-detail">
+          <div style="background: var(--note-bg, #f0e8d4); padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 11px; color: var(--ink-soft);">
+            <strong>กฎ Default:</strong> Tier ${c.defaultTier || 'T3'} · ${fmtPct(c.defaultSharedPct ?? 1)} ออกเอง<br>
+            <em>(สำหรับ statement reconciliation อัตโนมัติ — override ได้ตอนกรอก)</em>
+          </div>
+          <button class="btn mt-3" style="background: var(--accent); border-color: var(--accent);" onclick="openReconcile('${c.id}')">📋 Reconcile Statement</button>
+          <div class="divider"></div>
+          <div class="field-grid">
+            <div class="field"><label>Icon</label><input type="text" value="${escapeAttr(c.icon || '💳')}" onchange="updateField('card', '${c.id}', 'icon', this.value)"></div>
+            <div class="field"><label>Bank</label><input type="text" value="${escapeAttr(c.bank || '')}" onchange="updateField('card', '${c.id}', 'bank', this.value)" placeholder="SCB, KBank..."></div>
+          </div>
+          <div class="field"><label>ชื่อบัตร</label><input type="text" value="${escapeAttr(c.name)}" onchange="updateField('card', '${c.id}', 'name', this.value)"></div>
+          <div class="field-grid">
+            <div class="field"><label>วันตัดบิล</label><input type="number" inputmode="numeric" value="${c.cycleDay || 25}" min="1" max="31" onchange="updateField('card', '${c.id}', 'cycleDay', parseInt(this.value)||25)"></div>
+            <div class="field"><label>วันครบกำหนด</label><input type="number" inputmode="numeric" value="${c.dueDay || 10}" min="1" max="31" onchange="updateField('card', '${c.id}', 'dueDay', parseInt(this.value)||10)"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>Default Tier</label><select onchange="updateField('card', '${c.id}', 'defaultTier', this.value)"><option value="T1" ${c.defaultTier === 'T1' ? 'selected' : ''}>🔴 T1</option><option value="T2" ${c.defaultTier === 'T2' ? 'selected' : ''}>🟡 T2</option><option value="T3" ${c.defaultTier === 'T3' ? 'selected' : ''}>🟢 T3</option></select></div>
+            <div class="field"><label>Default %</label><select onchange="updateField('card', '${c.id}', 'defaultSharedPct', parseFloat(this.value))"><option value="1.00" ${c.defaultSharedPct === 1.00 ? 'selected' : ''}>100%</option><option value="0.50" ${c.defaultSharedPct === 0.50 ? 'selected' : ''}>50%</option><option value="0.00" ${c.defaultSharedPct === 0.00 ? 'selected' : ''}>0%</option></select></div>
+          </div>
+          <div class="field"><label>Outstanding ปัจจุบัน</label><input type="number" inputmode="numeric" value="${c.outstanding || 0}" onchange="updateField('card', '${c.id}', 'outstanding', parseFloat(this.value)||0)"></div>
+          <div style="font-size: 11px; color: var(--ink-muted); font-style: italic; margin: 8px 0;">Last reconciled: ${lastStmt}</div>
+          <button class="btn btn-danger btn-small" onclick="deleteItem('card', '${c.id}')">ลบบัตรนี้</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  cardListEl.innerHTML = html;
+}
+
+// ============================================================
+// STATEMENT RECONCILIATION
+// ============================================================
+let reconcileLines = [];
+
+function openReconcile(cardId) {
+  const card = data.cards.find(c => c.id === cardId);
+  if (!card) return;
+  
+  // Initialize with one default line based on card rules
+  reconcileLines = [
+    {
+      id: genId('rcl'),
+      label: 'รายการรวม',
+      tier: card.defaultTier || 'T3',
+      sharedPct: card.defaultSharedPct ?? 1.00,
+      amount: 0
+    }
+  ];
+  
+  document.getElementById('reconcileTitle').textContent = `📋 Statement: ${card.name}`;
+  renderReconcileForm(cardId);
+  document.getElementById('reconcileModal').classList.add('show');
+}
+
+function renderReconcileForm(cardId) {
+  const card = data.cards.find(c => c.id === cardId);
+  if (!card) return;
+  
+  const totalGross = reconcileLines.reduce((a, l) => a + (l.amount || 0), 0);
+  const totalNet = reconcileLines.reduce((a, l) => a + (l.amount || 0) * (l.sharedPct || 1), 0);
+  const totalFloat = totalGross - totalNet;
+  
+  const linesHTML = reconcileLines.map((line, idx) => `
+    <div class="item" style="margin-bottom: 8px;">
+      <div class="field" style="margin-bottom: 8px;">
+        <label>รายการ ${idx + 1}</label>
+        <input type="text" value="${escapeAttr(line.label)}" onchange="updateRecLine(${idx}, 'label', this.value)" placeholder="เช่น อาหาร / น้ำมัน">
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Tier</label><select onchange="updateRecLine(${idx}, 'tier', this.value)"><option value="T1" ${line.tier === 'T1' ? 'selected' : ''}>🔴 T1</option><option value="T2" ${line.tier === 'T2' ? 'selected' : ''}>🟡 T2</option><option value="T3" ${line.tier === 'T3' ? 'selected' : ''}>🟢 T3</option></select></div>
+        <div class="field"><label>% ออกเอง</label><select onchange="updateRecLine(${idx}, 'sharedPct', parseFloat(this.value))"><option value="1.00" ${line.sharedPct === 1.00 ? 'selected' : ''}>100%</option><option value="0.50" ${line.sharedPct === 0.50 ? 'selected' : ''}>50%</option><option value="0.00" ${line.sharedPct === 0.00 ? 'selected' : ''}>0%</option></select></div>
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label>ยอด (gross)</label>
+        <input type="number" inputmode="numeric" value="${line.amount || 0}" onchange="updateRecLine(${idx}, 'amount', parseFloat(this.value)||0)">
+      </div>
+      ${reconcileLines.length > 1 ? `<button class="btn btn-secondary btn-small mt-3" onclick="removeRecLine(${idx})">ลบรายการนี้</button>` : ''}
+    </div>
+  `).join('');
+  
+  document.getElementById('reconcileContent').innerHTML = `
+    <div style="font-size: 12px; color: var(--ink-soft); margin-bottom: 12px;">
+      <strong>${escapeHTML(card.name)}</strong> · Default: ${card.defaultTier} ${fmtPct(card.defaultSharedPct ?? 1)}
+    </div>
+    
+    ${linesHTML}
+    
+    <button class="btn-add" onclick="addRecLine('${cardId}')">+ เพิ่มรายการ (เช่น แยก Tier)</button>
+    
+    <div style="background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 16px;">
+      <div class="flex-between" style="margin-bottom: 6px;"><span class="text-muted" style="font-size: 11px;">รวม Gross</span><span class="mono">${fmt(totalGross)}</span></div>
+      <div class="flex-between" style="margin-bottom: 6px;"><span class="text-muted" style="font-size: 11px;">รวม Net (ภาระ Benz)</span><span class="mono" style="color: var(--accent); font-weight: 500;">${fmt(totalNet)}</span></div>
+      <div class="flex-between"><span class="text-muted" style="font-size: 11px;">รวม Float (ภรรยาคืน)</span><span class="mono" style="color: var(--warn); font-weight: 500;">${fmt(totalFloat)}</span></div>
+    </div>
+    
+    <button class="btn mt-3" style="background: var(--accent); border-color: var(--accent);" onclick="confirmReconcile('${cardId}')">✓ บันทึก Statement</button>
+    <button class="btn btn-secondary mt-3" onclick="closeReconcileModal()">ยกเลิก</button>
+  `;
+}
+
+function updateRecLine(idx, field, value) {
+  if (reconcileLines[idx]) {
+    reconcileLines[idx][field] = value;
+    // Re-render to update totals
+    const cardId = document.getElementById('reconcileTitle').textContent.split(': ')[1];
+    const card = data.cards.find(c => c.name === cardId);
+    if (card) renderReconcileForm(card.id);
+  }
+}
+
+function addRecLine(cardId) {
+  const card = data.cards.find(c => c.id === cardId);
+  reconcileLines.push({
+    id: genId('rcl'),
+    label: 'รายการใหม่',
+    tier: card ? (card.defaultTier || 'T3') : 'T3',
+    sharedPct: card ? (card.defaultSharedPct ?? 1.00) : 1.00,
+    amount: 0
+  });
+  renderReconcileForm(cardId);
+}
+
+function removeRecLine(idx) {
+  reconcileLines.splice(idx, 1);
+  const titleEl = document.getElementById('reconcileTitle').textContent;
+  const cardName = titleEl.split(': ')[1];
+  const card = data.cards.find(c => c.name === cardName);
+  if (card) renderReconcileForm(card.id);
+}
+
+function confirmReconcile(cardId) {
+  const card = data.cards.find(c => c.id === cardId);
+  if (!card) return;
+  
+  const totalGross = reconcileLines.reduce((a, l) => a + (l.amount || 0), 0);
+  if (totalGross === 0) {
+    toast('กรอกยอดอย่างน้อย 1 รายการ');
+    return;
+  }
+  
+  if (!confirm(`บันทึก statement ${fmt(totalGross)} บาท จาก ${card.name}?`)) return;
+  
+  // Create expense entries from each line
+  reconcileLines.forEach(line => {
+    if ((line.amount || 0) === 0) return;
+    data.expenses.push({
+      id: genId('exp'),
+      tier: line.tier,
+      icon: card.icon || '💳',
+      name: `${card.name}: ${line.label}`,
+      sharedPct: line.sharedPct,
+      prevGross: 0,
+      currGross: line.amount
+    });
+  });
+  
+  // Update card statement history
+  card.lastStatement = {
+    date: new Date().toISOString(),
+    totalGross,
+    totalNet: reconcileLines.reduce((a, l) => a + (l.amount || 0) * (l.sharedPct || 1), 0),
+    breakdown: reconcileLines.map(l => ({ label: l.label, tier: l.tier, sharedPct: l.sharedPct, amount: l.amount }))
+  };
+  
+  // Reset outstanding to 0 (statement was for "this cycle's usage")
+  card.outstanding = 0;
+  
+  saveData();
+  reconcileLines = [];
+  closeReconcileModal();
+  render();
+  toast('✓ บันทึก Statement แล้ว — รายการเพิ่มใน Expenses');
+}
+
+function closeReconcileModal(event) {
+  if (event && event.target.id !== 'reconcileModal') return;
+  document.getElementById('reconcileModal').classList.remove('show');
+  reconcileLines = [];
+}
+
+
+function toggleItem(id) {
+  if (expandedItems.has(id)) expandedItems.delete(id);
+  else expandedItems.add(id);
+  render();
+}
+
+function getCollection(type) {
+  switch(type) {
+    case 'income': return data.income;
+    case 'expense': return data.expenses;
+    case 'asset': return data.assets;
+    case 'liability': return data.liabilities;
+    case 'pocket': return data.pockets;
+    case 'card': return data.cards;
+  }
+  return null;
+}
+
+function updateField(type, id, field, value) {
+  const c = getCollection(type);
+  const item = c.find(x => x.id === id);
+  if (item) { item[field] = value; saveData(); render(); }
+}
+
+function deleteItem(type, id) {
+  const c = getCollection(type);
+  const item = c.find(x => x.id === id);
+  if (item && item.pinned) { toast('Item ถูก pin — unpin ก่อน'); return; }
+  if (!confirm(`ยืนยันลบ "${item ? item.name : 'รายการนี้'}"?`)) return;
+  const idx = c.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    c.splice(idx, 1);
+    expandedItems.delete(id);
+    saveData(); render();
+    toast('ลบแล้ว');
+  }
+}
+
+function addItem(type) { showAddModal(type); }
+
+function showAddModal(type) {
+  const titleMap = { income: 'เพิ่มแหล่งรายได้ใหม่', expense: 'เพิ่มรายการรายจ่าย', asset: 'เพิ่มสินทรัพย์', liability: 'เพิ่มหนี้สิน', pocket: 'เพิ่ม Pocket ใหม่', card: 'เพิ่มบัตรเครดิต' };
+  let formHTML = '';
+  if (type === 'income') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="💼"></div>
+        <div class="field"><label>Category</label><select id="new_category">${CATEGORIES.income.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>ชื่อรายการ</label><input type="text" id="new_name" placeholder="เช่น Freelance"></div>
+      <div class="field"><label>ค่า/เดือน</label><input type="number" id="new_value" inputmode="numeric" value="0"></div>
+    `;
+  } else if (type === 'expense') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Tier</label><select id="new_tier"><option value="T1">🔴 T1</option><option value="T2">🟡 T2</option><option value="T3" selected>🟢 T3</option></select></div>
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="💰"></div>
+      </div>
+      <div class="field"><label>ชื่อรายการ</label><input type="text" id="new_name" placeholder="เช่น ค่าน้ำมัน"></div>
+      <div class="field"><label>% ออกเอง</label><select id="new_sharedPct"><option value="1.00" selected>100%</option><option value="0.50">50%</option><option value="0.00">0%</option></select></div>
+      <div class="field"><label>เดือนนี้ (gross)</label><input type="number" id="new_value" inputmode="numeric" value="0"></div>
+    `;
+  } else if (type === 'asset') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="📦"></div>
+        <div class="field"><label>Category</label><select id="new_category">${CATEGORIES.asset.map(c => `<option value="${c}" ${c === 'Other' ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>ชื่อสินทรัพย์</label><input type="text" id="new_name" placeholder="เช่น คอนโด ห้อง 3"></div>
+      <div class="field"><label>มูลค่า (บาท)</label><input type="number" id="new_value" inputmode="numeric" value="0"></div>
+    `;
+  } else if (type === 'liability') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="📋"></div>
+        <div class="field"><label>Category</label><select id="new_category">${CATEGORIES.liability.map(c => `<option value="${c}" ${c === 'Other' ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>ชื่อหนี้สิน</label><input type="text" id="new_name" placeholder="เช่น ผ่อนคอนโด 3"></div>
+      <div class="field"><label>ยอดคงเหลือ</label><input type="number" id="new_value" inputmode="numeric" value="0"></div>
+    `;
+  } else if (type === 'pocket') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="💰"></div>
+        <div class="field"><label>%</label><input type="number" id="new_pct" step="0.01" inputmode="decimal" value="0.05"></div>
+      </div>
+      <div class="field"><label>ชื่อ Pocket</label><input type="text" id="new_name" placeholder="เช่น P6: Education"></div>
+      <div class="field-grid">
+        <div class="field"><label>ปัจจุบัน</label><input type="number" id="new_current" inputmode="numeric" value="0"></div>
+        <div class="field"><label>เป้าหมาย</label><input type="number" id="new_target" inputmode="numeric" value="0"></div>
+      </div>
+      <div class="field"><label>Note</label><input type="text" id="new_note" placeholder="หมายเหตุ"></div>
+    `;
+  } else if (type === 'card') {
+    formHTML = `
+      <div class="field-grid">
+        <div class="field"><label>Icon</label><input type="text" id="new_icon" value="💳"></div>
+        <div class="field"><label>Bank</label><input type="text" id="new_bank" placeholder="SCB / KBank"></div>
+      </div>
+      <div class="field"><label>ชื่อบัตร</label><input type="text" id="new_name" placeholder="เช่น SCB Beyond"></div>
+      <div class="field-grid">
+        <div class="field"><label>วันตัดบิล</label><input type="number" id="new_cycleDay" inputmode="numeric" value="25" min="1" max="31"></div>
+        <div class="field"><label>วันครบกำหนด</label><input type="number" id="new_dueDay" inputmode="numeric" value="10" min="1" max="31"></div>
+      </div>
+      <div style="background: var(--note-bg, #f0e8d4); padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px;">
+        <strong>Smart Rule (Default):</strong><br>กฎสำหรับใช้บัตรนี้ — เช่น "บัตรนี้ใช้สำหรับ shared expenses เท่านั้น"
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Default Tier</label><select id="new_defaultTier"><option value="T1">🔴 T1</option><option value="T2">🟡 T2</option><option value="T3" selected>🟢 T3</option></select></div>
+        <div class="field"><label>Default %</label><select id="new_defaultSharedPct"><option value="1.00" selected>100% (คนเดียว)</option><option value="0.50">50% (หาร)</option><option value="0.00">0% (ภรรยาออก)</option></select></div>
+      </div>
+      <div class="field"><label>Outstanding ปัจจุบัน</label><input type="number" id="new_outstanding" inputmode="numeric" value="0"></div>
+    `;
+  }
+  document.getElementById('modalTitle').textContent = titleMap[type];
+  document.getElementById('modalContent').innerHTML = formHTML + `<button class="btn mt-3" onclick="confirmAdd('${type}')">เพิ่ม</button><button class="btn btn-secondary mt-3" onclick="closeAddModal()">ยกเลิก</button>`;
+  document.getElementById('addModal').classList.add('show');
+}
+
+function closeAddModal(event) {
+  if (event && event.target.id !== 'addModal') return;
+  document.getElementById('addModal').classList.remove('show');
+}
+
+function confirmAdd(type) {
+  const name = document.getElementById('new_name').value.trim();
+  if (!name) { toast('กรอกชื่อรายการ'); return; }
+  const icon = document.getElementById('new_icon').value || '📦';
+  let newItem = { id: genId(type[0]), icon, name };
+  if (type === 'income') {
+    newItem.category = document.getElementById('new_category').value;
+    newItem.value = parseFloat(document.getElementById('new_value').value) || 0;
+    data.income.push(newItem);
+  } else if (type === 'expense') {
+    newItem.tier = document.getElementById('new_tier').value;
+    newItem.sharedPct = parseFloat(document.getElementById('new_sharedPct').value);
+    newItem.currGross = parseFloat(document.getElementById('new_value').value) || 0;
+    newItem.prevGross = newItem.currGross;
+    data.expenses.push(newItem);
+  } else if (type === 'asset') {
+    newItem.category = document.getElementById('new_category').value;
+    newItem.value = parseFloat(document.getElementById('new_value').value) || 0;
+    data.assets.push(newItem);
+  } else if (type === 'liability') {
+    newItem.category = document.getElementById('new_category').value;
+    newItem.value = parseFloat(document.getElementById('new_value').value) || 0;
+    data.liabilities.push(newItem);
+  } else if (type === 'pocket') {
+    newItem.pct = parseFloat(document.getElementById('new_pct').value) || 0;
+    newItem.current = parseFloat(document.getElementById('new_current').value) || 0;
+    newItem.target = parseFloat(document.getElementById('new_target').value) || 0;
+    newItem.note = document.getElementById('new_note').value || '';
+    newItem.pinned = false;
+    newItem.isFloat = false;
+    data.pockets.push(newItem);
+  } else if (type === 'card') {
+    newItem.bank = document.getElementById('new_bank').value || '';
+    newItem.cycleDay = parseInt(document.getElementById('new_cycleDay').value) || 25;
+    newItem.dueDay = parseInt(document.getElementById('new_dueDay').value) || 10;
+    newItem.defaultTier = document.getElementById('new_defaultTier').value;
+    newItem.defaultSharedPct = parseFloat(document.getElementById('new_defaultSharedPct').value);
+    newItem.outstanding = parseFloat(document.getElementById('new_outstanding').value) || 0;
+    newItem.lastStatement = null;
+    if (!data.cards) data.cards = [];
+    data.cards.push(newItem);
+  }
+  saveData(); render(); closeAddModal();
+  toast('เพิ่มแล้ว');
+}
+
+document.addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (!id) return;
+  if (id === 'dca_active') { data.dcaActive = parseFloat(e.target.value) || 0; saveData(); render(); }
+  else if (id === 'appsScriptUrl') { data.settings.appsScriptUrl = e.target.value; saveData(); }
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.section;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + target).classList.add('active');
+    window.scrollTo(0, 0);
+  });
+});
+
+document.querySelectorAll('[data-sub]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.sub;
+    btn.parentElement.querySelectorAll('.subnav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#section-money .subsection').forEach(s => s.classList.remove('active'));
+    document.getElementById('sub-' + target).classList.add('active');
+  });
+});
+
+document.querySelectorAll('[data-sub-w]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.subW;
+    btn.parentElement.querySelectorAll('.subnav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#section-worth .subsection').forEach(s => s.classList.remove('active'));
+    document.getElementById('subw-' + target).classList.add('active');
+  });
+});
+
+let syncTimeout = null;
+function scheduleSync() {
+  if (syncTimeout) clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(syncToCloud, 2000);
+}
+
+async function syncToCloud(silent = true) {
+  const url = data.settings.appsScriptUrl;
+  if (!url) { setSyncStatus('local', 'Local only'); return false; }
+  setSyncStatus('syncing', 'Syncing...');
+  try {
+    await fetch(url, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save', data: data })
+    });
+    data.settings.lastSync = new Date().toISOString();
+    localStorage.setItem('ledger_data', JSON.stringify(data));
+    setSyncStatus('synced', 'Synced ' + new Date().toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}));
+    if (!silent) toast('✓ Sync สำเร็จ');
+    return true;
+  } catch(e) {
+    setSyncStatus('error', 'Sync error');
+    if (!silent) toast('✗ Sync ล้มเหลว');
+    return false;
+  }
+}
+
+function setSyncStatus(state, text) {
+  document.getElementById('syncDot').className = 'sync-dot ' + state;
+  document.getElementById('syncText').textContent = text;
+}
+
+async function testSync() {
+  const url = document.getElementById('appsScriptUrl').value;
+  if (!url) { toast('กรอก URL ก่อน'); return; }
+  data.settings.appsScriptUrl = url;
+  saveData();
+  toast('กำลังทดสอบ...');
+  await syncToCloud(false);
+}
+
+async function forceSync() {
+  if (!data.settings.appsScriptUrl) { toast('ตั้งค่า URL ก่อน'); return; }
+  await syncToCloud(false);
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ledger-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Exported ✓');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!confirm('Replace ข้อมูลทั้งหมด?')) return;
+      data = (!imported.version || imported.version < 2) ? migrateV1toV2(imported) : imported;
+      saveData(); render();
+      toast('Imported ✓');
+    } catch(e) { toast('ไฟล์ไม่ถูกต้อง'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if (!confirm('ลบข้อมูลทั้งหมด?')) return;
+  if (!confirm('แน่ใจ?')) return;
+  localStorage.removeItem('ledger_data');
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData(); render();
+  toast('Reset เรียบร้อย');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+loadData();
+render();
+checkMonthRollover();
+setSyncStatus(data.settings.appsScriptUrl ? 'synced' : 'local', data.settings.appsScriptUrl ? 'Cloud sync ready' : 'Local only');
+setInterval(() => { if (data.settings.appsScriptUrl) syncToCloud(true); }, 5 * 60 * 1000);
+
+// Expose key globals for testing/debugging
+if (typeof window !== 'undefined') {
+  window.METRICS = METRICS;
+  window.expandedMetrics = expandedMetrics;
+  window.getActiveThreshold = getActiveThreshold;
+  window.getMetricHistory = getMetricHistory;
+  window.renderChart = renderChart;
+  window.renderMetrics = renderMetrics;
+  window.toggleHero = toggleHero;
+  window.toggleMetric = toggleMetric;
+}
+</script>
+</body>
+</html>
